@@ -38,9 +38,9 @@ Run Python commands from the project root with `python -m website.offline.<modul
 
 ## Staging and production views
 
-Staging opens on one centered bar on a near-black hairline grid. No header, navigation, Table tab, heading, release selector, pathway, or footer appears in that first view. The bar accepts a `unique_identifier`, `stay_ID`, or `stint_ID`; its placeholder names all three.
+Staging opens on one centered bar on a near-black hairline grid. No header, main navigation, Table tab, heading, release selector, pathway, or footer appears in that first view. Two quiet links below the bar open **Help / About** and **Past lookups**. The bar accepts a `unique_identifier`, `stay_ID`, or `stint_ID`; its placeholder names all three.
 
-A lookup reveals the ledger: top bar with **Search**, **Table**, Bulk search, History, Datasets, and Help; the editable pathway on hairline rules; a collapsed **Dataset** disclosure; and the compact action row. The reveal is stored in browser `localStorage` (`bronx.staging.revealed.v1`), and a return link with `?q=` or a server-rendered result also opens in the revealed state. Clearing browser data restores the single bar.
+A lookup reveals the ledger: top bar with **Search**, **Table**, Bulk search, Past lookups, Datasets, and Help / About; the editable pathway on hairline rules; a collapsed **Dataset** disclosure; and the compact action row. The first-screen links hide once the ledger opens. The reveal is stored in browser `localStorage` (`bronx.staging.revealed.v1`), and a return link with `?q=` or a server-rendered result also opens in the revealed state. Clearing browser data restores the single bar.
 
 There is one staging direction: flat film ledger. Grey and near-black carry the field; cyan marks focus only. No style switcher, no bezel or glow, no cards, no rounded surfaces. Legacy `?style=` values and retired aliases resolve to the same direction; the parameter is no longer written into links or forms. Production ignores it and keeps the original Record workbench.
 
@@ -152,8 +152,8 @@ Update the URLs in `data-sources.json` if the publisher changes its links, then 
 | `POST /bulk` | Run batch, store results in R2 |
 | `GET /bulk/<token>/export.json` | Bulk JSON bundle |
 | `GET /bulk/<token>/export.txt` | Bulk text report |
-| `GET /history` | Browser-local history view |
-| `GET /help` | Usage and interpretation notes |
+| `GET /history` | Browser-local history view; "Past lookups" on staging |
+| `GET /help` | Usage and interpretation notes; "Help / About" on staging |
 | `GET /datasets` | Release list; runbook on staging |
 | `GET /health` | `ok` |
 

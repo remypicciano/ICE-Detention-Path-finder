@@ -138,12 +138,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .single-panel, .dataset-ops { max-width: 84ch; margin: 0 auto; }
 .table-panel { max-width: 112ch; }
-.staging-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "notice" "form" "dataset" "output" "actions"; }
+.staging-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "notice" "form" "links" "dataset" "output" "actions"; }
 .staging-layout > * { min-width: 0; }
 .staging-layout .panel-head { grid-area: head; }
 .staging-layout .notice-slot { grid-area: notice; }
 .staging-layout .intake { display: contents; }
 .staging-layout .lookup-form { grid-area: form; }
+.staging-layout .entry-links { grid-area: links; }
 .staging-layout .dataset-picker { grid-area: dataset; }
 .staging-layout .output-block,
 .staging-layout .table-block { grid-area: output; }
@@ -157,6 +158,9 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .lookup-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
 .lookup-form #identifier { padding: 12px 14px; font-size: 15px; }
 .lookup-form .primary { padding: 12px 20px; }
+.entry-links { display: flex; justify-content: center; gap: 0; margin-top: 14px; }
+.entry-links a { padding: 0 12px; color: var(--graphite); font-size: 12px; }
+.entry-links a + a { border-left: 1px solid var(--rule); }
 .dataset-picker { margin: 10px 0 20px; color: var(--graphite); font-size: 12px; }
 .dataset-picker summary { width: max-content; cursor: pointer; }
 .dataset-picker .field { max-width: 280px; margin-top: 10px; }
@@ -259,6 +263,9 @@ body[data-style="film"] .prose p,
 body[data-style="film"] .prose li { color: var(--graphite); }
 body[data-style="film"] .hint a,
 body[data-style="film"] .section-head a { color: var(--ink); }
+body[data-style="film"] .entry-links a { color: var(--graphite); }
+body[data-style="film"] .entry-links a:hover { color: var(--ink); }
+body[data-style="film"][data-stage="work"] .entry-links { display: none; }
 
 body[data-style="film"] .intake-label { display: none; }
 body[data-style="film"] .lookup-form {

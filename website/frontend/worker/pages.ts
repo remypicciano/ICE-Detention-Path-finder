@@ -177,9 +177,9 @@ export function layout(
     ["Search", "/"],
     ...(staging ? [["Table", "/table"]] : []),
     ["Bulk search", "/bulk"],
-    ["History", "/history"],
+    [staging ? "Past lookups" : "History", "/history"],
     ["Datasets", "/datasets"],
-    ["Help", "/help"],
+    [staging ? "Help / About" : "Help", "/help"],
   ]
     .map(
       ([label, href]) => {
@@ -351,12 +351,17 @@ export function lookupPage(options: IndexOptions): string {
     <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
     <textarea id="result-text" spellcheck="false" rows="14" aria-label="Detention timeline">${escapeHtml(result?.text ?? "")}</textarea>
   </div>`;
+  const entryLinks = `<nav class="entry-links" aria-label="More">
+    <a href="/help">Help / About</a>
+    <a href="/history">Past lookups</a>
+  </nav>`;
   const content = `<section class="single-panel staging-layout">
   ${head}
   ${noticeSlot}
   <div class="intake">
     <p class="intake-label">Search</p>
     ${form}
+    ${entryLinks}
     ${dataset}
   </div>
   ${output}
@@ -688,7 +693,7 @@ export function historyPage(manifest: Manifest, style: Style = "record", staging
   </table>
   <p class="hint" id="history-empty" hidden>No lookups yet.</p>
 </section>`;
-  return layout("History", content, manifest, null, false, style, staging);
+  return layout(staging ? "Past lookups" : "History", content, manifest, null, false, style, staging);
 }
 
 export function helpPage(manifest: Manifest, style: Style = "record", staging = false): string {
@@ -723,7 +728,7 @@ export function helpPage(manifest: Manifest, style: Style = "record", staging = 
   <h2>Interpretation</h2>
   <p>This tool reconstructs recorded detention history, not a confirmed deportation outcome or a real-time location. Absence of a record is not evidence of absence in reality. The source data comes from ICE through FOIA requests, has known limitations, and may be revised. Treat pathways as investigative leads and verify consequential claims against primary records.</p>
 </section>`;
-  return layout("Help", content, manifest, null, false, style, staging);
+  return layout(staging ? "Help / About" : "Help", content, manifest, null, false, style, staging);
 }
 
 export function datasetsPage(manifest: Manifest, style: Style = "record"): string {

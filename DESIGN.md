@@ -85,10 +85,10 @@ components:
 ---
 
 <!--
-THESIS: Staging is one centered bar on a flat field. Navigation and the Table tab are withheld until a lookup; the interface refuses the hero, card stack, and style switcher it replaces.
+THESIS: Staging is one centered bar on a flat field. Main navigation and the Table tab are withheld until a lookup; two quiet text links keep Help / About and Past lookups reachable. The interface refuses the hero, card stack, and style switcher it replaces.
 OWN-WORLD: Near-black ground, grey hairline grid, one-pixel rules, mono figures, cyan only for focus. No bezel, glow, shadow, pill, or rounded surface.
 STORY: A visitor pastes an identifier, stay ID, or stint ID. The recorded pathway opens in place; Table stands beside Search as the same lookup's stay and stint log.
-FIRST VIEWPORT: A 720px bar centered on the grid. No header, nav, heading, footer, or tabs. Search reveals the top bar, pathway, release disclosure, and actions.
+FIRST VIEWPORT: A 720px bar centered on the grid with two grey text links below it: Help / About and Past lookups. No header, main nav, heading, footer, or tabs. Search reveals the top bar, pathway, release disclosure, and actions.
 FORM: Flat film ledger, user-committed direction. Seed not used; the brief pinned the world.
 -->
 
@@ -104,7 +104,7 @@ Production is untouched. It remains the original two-column ruled record workben
 
 **Key Characteristics:**
 
-- First staging view: one 720px bar, centered, with identifier / `stay_ID` / `stint_ID` as its only visible copy.
+- First staging view: one 720px bar, centered, with identifier / `stay_ID` / `stint_ID` as its only field copy and two small links below: Help / About and Past lookups.
 - Reveal rule: a lookup, a `?q=` return link, or a prior browser reveal flag shows the top bar, Table tab, dataset disclosure, pathway, and actions.
 - One committed staging direction; no style switch and no `?style=` propagation in links or forms.
 - Near-black and grey with a sparse hairline grid; cyan appears only on keyboard focus, focus-within, and the data focus marker.
@@ -138,9 +138,9 @@ Bone (#e8ebe9), paper (#f8f9f7), ink (#171a18), graphite (#4b504d), rule (#c3c8c
 
 ## Layout
 
-**Entry state.** `body[data-style="film"][data-stage="entry"]` hides the top bar, footer, panel head, notices, release disclosure, pathway, and actions. The shell centers a single `single-panel` block; the form is the only visible content.
+**Entry state.** `body[data-style="film"][data-stage="entry"]` hides the top bar, footer, panel head, notices, release disclosure, pathway, and actions. The shell centers a single `single-panel` block; the form and two hairline-separated text links are the only visible content.
 
-**Work state.** Search keeps the same bar at the top of a 108ch column. Order: head, notices, bar, release disclosure, pathway status and textarea, action row. Table replaces the pathway block with stay sections and keeps the same bar above them. Bulk, History, Datasets, Help, and Table render with the top bar visible.
+**Work state.** Search keeps the same bar at the top of a 108ch column. Order: head, notices, bar, release disclosure, pathway status and textarea, action row. The entry links hide once the ledger opens. Table replaces the pathway block with stay sections and keeps the same bar above them. Bulk search, Past lookups, Datasets, Help / About, and Table render with the top bar visible.
 
 **Reveal rule.** A successful or attempted lookup sets `data-stage="work"` and stores `bronx.staging.revealed.v1` in `localStorage`. A server render with a result or `?q=` starts in work state. A later visit to bare `/` restores work state from the flag; clearing browser data returns to the single bar.
 
@@ -150,7 +150,8 @@ Bone (#e8ebe9), paper (#f8f9f7), ink (#171a18), graphite (#4b504d), rule (#c3c8c
 
 - **Search bar:** one 1px outline; transparent input; hairline-separated Search button; cyan border only while focus is inside.
 - **Buttons:** transparent, square, grey rules; hover brightens text or border, never fills with cyan.
-- **Navigation:** flat text, grey inactive, ink active with a 2px grey underline. Table link is hidden in entry state.
+- **Navigation:** flat text, grey inactive, ink active with a 2px grey underline. Table link and main nav are hidden in entry state; only the two entry links remain.
+- **Entry links:** 12px grey text under the bar, separated by a grey hairline; hover to ink, never cyan.
 - **Status:** plain mono text on the field; no colored rule or alert fill.
 - **Pathway:** borderless textarea bounded by two hairlines; no bezel, shadow, or raised sheet.
 - **Dataset disclosure:** small summary with a 280px release select; hidden until work state.
@@ -165,7 +166,7 @@ No entrance choreography. Only state feedback: focus border and standard control
 
 - Keep existing UI copy, rendered pathway text, watermarks, and source JSON byte-identical.
 - Keep manual-entry fields limited to the nine web-editable fields; `location` and `landmark` stay unavailable.
-- Keep Datasets, Bulk, History, Help, demo, copy, export, and update check reachable after reveal.
+- Keep Datasets, Bulk search, Past lookups, Help / About, demo, copy, export, and update check reachable after reveal; keep Help / About and Past lookups reachable from the first bar too.
 - Don't add cards, gradients as decoration, glows, bezel frames, icons, rounded pills, or decorative motion.
 - Don't use cyan for links, active navigation, errors, or buttons at rest.
 - Don't present a missing book-out as current detention; show `UNKNOWN`.

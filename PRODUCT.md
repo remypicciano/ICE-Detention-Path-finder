@@ -32,7 +32,7 @@ Production at `https://bronx.remypicciano.me`; staging at `https://bronx-staging
 - History lives only in browser `localStorage` (`bronx.history.v1`).
 - Free-tier Cloudflare only: Workers Free + R2 Free. No paid Workers, containers, or public API.
 - Staging and production use separate Workers and R2 buckets.
-- Staging opens on one centered search bar; a lookup reveals the top bar, Table tab, release disclosure, pathway, and actions. A stored reveal flag keeps the ledger visible on return visits.
+- Staging opens on one centered search bar with small Help / About and Past lookups links below it; a lookup reveals the top bar, Table tab, release disclosure, pathway, and actions. A stored reveal flag keeps the ledger visible on return visits. Staging labels History as "Past lookups" and Help as "Help / About"; production keeps its original labels.
 - Staging has one committed flat film ledger direction. There is no style switcher; legacy `?style=` links resolve to it. Production keeps the untouched two-column Record workbench.
 - Table view reads the same lookup result; it never replaces the rendered pathway or changes search cache keys.
 - Existing UI copy and rendered pathway text stay byte-identical; new Table labels name fields already present in the data.
