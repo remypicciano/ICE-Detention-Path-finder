@@ -38,9 +38,9 @@ Run Python commands from the project root with `python -m website.offline.<modul
 
 ## Staging and production views
 
-Staging opens on one centered bar on a near-black hairline grid. No header, navigation, Table tab, heading, release selector, pathway, or footer appears in that first view. The bar accepts a `unique_identifier`, `stay_ID`, or `stint_ID`; its placeholder names all three.
+Staging home opens on one centered bar on a near-black hairline grid. No header, navigation, Table tab, heading, release selector, pathway, or footer appears in that first view. The bar accepts a `unique_identifier`, `stay_ID`, or `stint_ID`; its placeholder names all three.
 
-A lookup reveals the ledger: top bar with **Search**, **Table**, Bulk search, Past lookups, Datasets, and Help / About; the editable pathway on hairline rules; a collapsed **Dataset** disclosure; and the compact action row. Nothing is remembered across visits: a bare `/` always starts at the single bar, and a return link with `?q=` or a server-rendered result opens in the revealed state.
+A lookup attaches the editable pathway box directly below the bar in the same instance (no new page), plus a chronological numbered list of centers on the right; nothing else on the page. Nothing is remembered across visits: a bare `/` always starts at the single bar, and a return link with `?q=` or a server-rendered result opens in the revealed state.
 
 There is one staging direction: flat film ledger. Grey and near-black carry the field; cyan marks focus only. No style switcher, no bezel or glow, no cards, no rounded surfaces. Legacy `?style=` values and retired aliases resolve to the same direction; the parameter is no longer written into links or forms. Production ignores it and keeps the original Record workbench.
 
