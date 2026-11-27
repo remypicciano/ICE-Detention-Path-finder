@@ -317,8 +317,8 @@ export function lookupPage(options: IndexOptions): string {
     <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
            placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
     <button type="submit" class="primary">Search</button>
-    <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
-  </form>`;
+  </form>
+  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>`;
   const output = `<div class="output-block">
     <div class="output-head">
       <h2>Pathway</h2>
