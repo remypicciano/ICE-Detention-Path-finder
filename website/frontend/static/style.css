@@ -382,7 +382,8 @@ body[data-style="film"][data-bare="1"] .shell,
 body[data-style="film"][data-bare="1"][data-stage="entry"] .shell {
   min-height: 100vh; display: block; place-items: initial; padding: 24px;
 }
-body[data-style="film"][data-bare="1"] .single-panel { width: min(720px, 100%); max-width: none; margin: 0 auto; }
+body[data-style="film"][data-bare="1"] .single-panel { width: min(720px, 100%); max-width: none; margin-inline: auto; margin-block: 0; }
+body[data-style="film"][data-bare="1"][data-stage="entry"] .single-panel { width: min(720px, 100%); max-width: none; margin-inline: auto; margin-block: 0; }
 body[data-style="film"][data-bare="1"] .lookup-form {
   position: static; width: min(720px, 100%); margin: 0 auto;
 }
