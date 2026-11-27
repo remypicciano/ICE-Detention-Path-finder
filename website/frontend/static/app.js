@@ -7,7 +7,6 @@
   const HISTORY_LIMIT = 5000;
   const LOOKUP_CACHE_KEY = 'bronx.lookup-cache.v1';
   const LOOKUP_CACHE_LIMIT = 60;
-  const REVEAL_KEY = 'bronx.staging.revealed.v1';
   const lookupMemory = new Map();
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -152,20 +151,6 @@
   function markRevealed() {
     if (body.dataset.style !== 'film') return;
     body.dataset.stage = 'work';
-    try {
-      localStorage.setItem(REVEAL_KEY, '1');
-    } catch (_error) {
-      // A blocked storage write must not stop the lookup.
-    }
-  }
-
-  function restoreReveal() {
-    if (body.dataset.style !== 'film' || body.dataset.stage !== 'entry') return;
-    try {
-      if (localStorage.getItem(REVEAL_KEY) === '1') body.dataset.stage = 'work';
-    } catch (_error) {
-      // Start at the bar when storage is unavailable.
-    }
   }
 
   function syncTopbarHeight() {
@@ -454,7 +439,6 @@
     $('#history-filter')?.addEventListener('input', renderHistory);
   }
 
-  restoreReveal();
   syncTopbarHeight();
   window.addEventListener('resize', syncTopbarHeight);
   setupMainPage();

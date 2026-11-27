@@ -105,7 +105,7 @@ Production is untouched. It remains the original two-column ruled record workben
 **Key Characteristics:**
 
 - First staging view: one 720px bar, centered, with identifier / `stay_ID` / `stint_ID` as its only visible copy.
-- Reveal rule: a lookup, a `?q=` return link, or a prior browser reveal flag shows the top bar, Table tab, dataset disclosure, pathway, and actions.
+- Reveal rule: a lookup or a `?q=` return link shows the top bar, Table tab, dataset disclosure, pathway, and actions.
 - One committed staging direction; no style switch and no `?style=` propagation in links or forms.
 - Near-black and grey with a sparse hairline grid; cyan appears only on keyboard focus, focus-within, and the data focus marker.
 - Mono carries identifiers, dates, facilities, watermarks, and pathway text; system sans carries labels and controls.
@@ -142,7 +142,7 @@ Bone (#e8ebe9), paper (#f8f9f7), ink (#171a18), graphite (#4b504d), rule (#c3c8c
 
 **Work state.** Search keeps the same bar at the top of a 108ch column. Order: head, notices, bar, release disclosure, pathway status and textarea, action row. Table replaces the pathway block with stay sections and keeps the same bar above them. Bulk search, Past lookups, Datasets, Help / About, and Table render with the top bar visible.
 
-**Reveal rule.** A successful or attempted lookup sets `data-stage="work"` and stores `bronx.staging.revealed.v1` in `localStorage`. A server render with a result or `?q=` starts in work state. A later visit to bare `/` restores work state from the flag; clearing browser data returns to the single bar.
+**Reveal rule.** A successful or attempted lookup sets `data-stage="work"`. A server render with a result or `?q=` starts in work state. A bare `/` always starts at the single bar; nothing is remembered across visits.
 
 **Responsive.** The bar stacks its button below the input under 620px but stays one outlined control. Tables scroll horizontally. No typography scales with viewport width.
 

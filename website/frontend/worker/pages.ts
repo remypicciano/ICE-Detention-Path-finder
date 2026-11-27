@@ -191,10 +191,6 @@ export function layout(
   const resultAttrs = result
     ? `data-stay-count="${result.doc.totals.stays}" data-history-entry='${attr(JSON.stringify(result.historyEntry))}' data-overrides='${attr(JSON.stringify(result.overrides))}'`
     : 'data-stay-count="0" data-overrides=\'{}\'';
-  const earlyReveal =
-    staging && !revealed && style === "film"
-      ? `<script>try{if(localStorage.getItem("bronx.staging.revealed.v1")==="1")document.body.dataset.stage="work";}catch(e){}</script>`
-      : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -207,7 +203,6 @@ export function layout(
   <script src="/app.js" defer></script>
 </head>
 <body data-base="" ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
-  ${earlyReveal}
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark" aria-hidden="true">❄</span>
