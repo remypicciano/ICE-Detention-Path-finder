@@ -354,6 +354,24 @@ async function handle(request: Request, env: Env): Promise<Response> {
     } else {
       form = await request.formData();
     }
+    const entered = String(form.get("identifier") ?? "").trim();
+    if (entered.toLowerCase() === "demo") {
+      const demo = await readObject<{ doc: IndexedDoc; text: string; status: string }>(env, "demo.json");
+      if (!demo) return json({ error: "Demo data is not installed." }, 404);
+      const releaseKey = manifestValue.default_release;
+      return json({
+        ok: true,
+        identifier: demo.doc.identifier,
+        release: releaseKey,
+        text: demo.text,
+        status: demo.status,
+        stays: demo.doc.totals.stays,
+        rows: demo.doc.totals.detention_rows,
+        overrides: {},
+        historyEntry: makeHistoryEntry(demo.doc),
+        facilities: facilityPath(demo.doc),
+      });
+    }
     const outcome = await lookupFromForm(request, env, manifestValue, form);
     if (!outcome.ok) return json({ error: outcome.error }, outcome.status);
     const { result, releaseKey, identifier } = outcome;
