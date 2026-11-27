@@ -144,6 +144,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .staging-layout .notice-slot { grid-area: notice; }
 .staging-layout .intake { display: contents; }
 .staging-layout .lookup-form { grid-area: form; }
+.staging-layout.bare .lookup-form { justify-self: center; margin-inline: auto; width: min(720px, 100%); }
 .staging-layout .dataset-picker { grid-area: dataset; }
 .staging-layout .output-block,
 .staging-layout .table-block { grid-area: output; }
