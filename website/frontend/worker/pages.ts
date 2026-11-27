@@ -329,6 +329,7 @@ export function lookupPage(options: IndexOptions): string {
   <div class="intake">
     ${form}
   </div>
+  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
     <ol id="simple-path-inline-list"></ol>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>

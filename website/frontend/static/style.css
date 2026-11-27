@@ -379,11 +379,11 @@ body[data-style="film"][data-stage="entry"] .shell {
 }
 body[data-style="film"][data-bare="1"] .shell,
 body[data-style="film"][data-bare="1"][data-stage="entry"] .shell {
-  min-height: 100vh; display: block; place-items: initial; padding: 96px 24px 48px;
+  min-height: 100vh; display: block; place-items: initial; padding: 120px 24px 48px;
 }
 body[data-style="film"][data-bare="1"] .single-panel { width: min(720px, 100%); max-width: none; margin: 0 auto; }
 body[data-style="film"][data-bare="1"] .lookup-form {
-  position: fixed; z-index: 20; top: 24px; left: 50%; transform: translateX(-50%);
+  position: fixed; z-index: 20; top: 56px; left: 50%; transform: translateX(-50%);
   width: min(720px, calc(100vw - 48px)); margin: 0; background: var(--paper);
 }
 body[data-style="film"][data-stage="entry"] .single-panel {
@@ -414,5 +414,11 @@ body[data-bare="1"] .footer { display: none; }
 .staging-layout.bare { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "form side" "output output"; }
 .staging-layout.bare .simple-path-inline { grid-area: side; }
 .simple-path-inline { align-self: start; margin-left: 8px; padding: 10px 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.6; max-width: 280px; max-height: 40vh; overflow: auto; }
-.simple-path-inline ol { margin: 0; padding-left: 22px; }
+.simple-path-inline ol { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.simple-path-inline li { counter-increment: step; }
+.simple-path-inline li::before { content: counter(step) ". "; color: var(--graphite); }
 .simple-path-inline li { margin: 2px 0; }
+
+.help-badge { position: fixed; z-index: 21; top: 16px; right: 18px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 700; text-decoration: none; }
+.help-badge:hover { border-color: var(--ink); color: var(--ink); }
+body[data-style="film"] .help-badge { border-radius: 0; }
