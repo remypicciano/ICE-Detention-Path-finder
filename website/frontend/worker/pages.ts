@@ -317,16 +317,7 @@ export function lookupPage(options: IndexOptions): string {
     <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
            placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
     <button type="submit" class="primary">Search</button>
-    <button type="button" id="simple-path-button" class="inverse" disabled>Simple path</button>
-  </form>
-  <dialog class="simple-path-dialog" id="simple-path-dialog" aria-labelledby="simple-path-title">
-    <div class="simple-path-head">
-      <h2 id="simple-path-title">Simple path</h2>
-      <button type="button" id="simple-path-close" class="secondary">Close</button>
-    </div>
-    <ol id="simple-path-list"></ol>
-    <p id="simple-path-empty" hidden>No detention centers recorded.</p>
-  </dialog>`;
+  </form>`;
   const output = `<div class="output-block">
     <div class="output-head">
       <h2>Pathway</h2>
