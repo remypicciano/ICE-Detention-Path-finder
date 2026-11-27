@@ -317,6 +317,7 @@ export function lookupPage(options: IndexOptions): string {
     <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
            placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
     <button type="submit" class="primary">Search</button>
+    <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
   </form>`;
   const output = `<div class="output-block">
     <div class="output-head">
@@ -329,7 +330,6 @@ export function lookupPage(options: IndexOptions): string {
   <div class="intake">
     ${form}
   </div>
-  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
     <ol id="simple-path-inline-list"></ol>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
