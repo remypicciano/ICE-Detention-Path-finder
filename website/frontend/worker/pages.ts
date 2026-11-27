@@ -172,6 +172,7 @@ export function layout(
   staging = false,
   revealed = true,
   tableHref = "/table",
+  bare = false,
 ): string {
   const editable = JSON.stringify(WEB_EDITABLE_FIELDS);
   const nav = [
@@ -203,7 +204,7 @@ export function layout(
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
-<body data-base="" ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
+<body data-base="" ${bare ? 'data-bare="1"' : ""} ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark" aria-hidden="true">❄</span>
@@ -309,13 +310,6 @@ export function lookupPage(options: IndexOptions): string {
   const entered = enteredIdentifier(options);
   const overrides = result ? result.overrides : {};
   const tableHref = tableQueryHref(entered, selected, overrides);
-  const head = `<div class="panel-head">
-    <div class="panel-title">
-      <h1>Reconstruct a recorded route through ICE custody.</h1>
-      <p class="lede">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Every recorded stay is shown separately, in book-in order.</p>
-    </div>
-  </div>`;
-  const noticeSlot = `<div class="notice-slot">${notices(options)}</div>`;
   const form = `<form id="search-form" method="post" action="/search" class="lookup-form">
     <input type="hidden" name="overrides" id="overrides-input" value='${attr(JSON.stringify(overrides))}'>
     <input type="hidden" name="view" value="search">
@@ -333,43 +327,26 @@ export function lookupPage(options: IndexOptions): string {
     <ol id="simple-path-list"></ol>
     <p id="simple-path-empty" hidden>No detention centers recorded.</p>
   </dialog>`;
-  const dataset = `<details class="dataset-picker">
-    <summary>Dataset</summary>
-    <div class="field">
-      <label for="release">Release</label>
-      <select id="release" name="release" form="search-form">${releaseOptions(manifest.releases, selected)}</select>
-    </div>
-  </details>`;
-  const actions = `<div class="lookup-actions">
-    <button type="button" id="copy-button" class="secondary">Copy to Clipboard</button>
-    <button type="button" id="manual-button" class="secondary">All manual entries…</button>
-    <button type="button" id="export-button" class="secondary">Export JSON…</button>
-    <button type="button" id="update-button" class="secondary">Check for Updates…</button>
-    <a href="/demo">Load the demo pathway</a>
-    <a href="/bulk">Bulk Search…</a>
-  </div>`;
   const output = `<div class="output-block">
     <div class="output-head">
       <h2>Pathway</h2>
-      <button type="button" id="copy-inline-button" class="secondary">Copy</button>
     </div>
     <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
     <textarea id="result-text" spellcheck="false" rows="14" aria-label="Detention timeline">${escapeHtml(result?.text ?? "")}</textarea>
   </div>`;
-  const content = `<section class="single-panel staging-layout">
-  ${head}
-  ${noticeSlot}
+  const content = `<section class="single-panel staging-layout bare">
   <div class="intake">
-    <p class="intake-label">Search</p>
     ${form}
-    ${dataset}
   </div>
+  <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
+    <ol id="simple-path-inline-list"></ol>
+    <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
+  </aside>
   ${output}
-  ${actions}
 </section>
 
 ${overlayForms(overrides, "search")}`;
-  return layout("Search", content, manifest, result, true, style, true, options.revealed !== false, tableHref);
+  return layout("Search", content, manifest, result, true, style, true, options.revealed !== false, tableHref, true);
 }
 
 type TableArrest = {

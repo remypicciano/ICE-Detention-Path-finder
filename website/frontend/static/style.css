@@ -408,3 +408,15 @@ body[data-style="film"][data-stage="entry"] .lookup-form .primary { padding: 0 2
   body[data-style="film"] .lookup-actions a { border-right: 0; padding-right: 0; }
   body[data-style="film"] .output-block textarea { min-height: 46vh; }
 }
+
+/* Bare staging home: bar + optional simple-path aside + output only. */
+body[data-bare="1"] .topbar,
+body[data-bare="1"] .footer { display: none; }
+.staging-layout.bare { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "form side" "output output"; }
+.staging-layout.bare .simple-path-inline { grid-area: side; }
+.simple-path-inline { align-self: start; margin-left: 8px; padding: 10px 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.6; max-width: 280px; max-height: 40vh; overflow: auto; }
+.simple-path-inline ol { margin: 0; padding-left: 22px; }
+.simple-path-inline li { margin: 2px 0; }
+.lookup-form .inverse { padding: 12px 20px; font-family: var(--sans); font-weight: 600; letter-spacing: 0; border-radius: 0; }
+.simple-path-dialog { font-family: var(--sans); font-size: 13px; }
+.simple-path-dialog ol { font-family: var(--mono); }

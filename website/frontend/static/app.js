@@ -436,6 +436,46 @@
     });
     syncSimplePath();
 
+    function syncSimplePath() {
+      if (!simplePathButton) return;
+      const hasOutput = Boolean(resultText && resultText.value);
+      simplePathButton.disabled = !hasOutput;
+      const inline = $('#simple-path-inline');
+      if (inline) inline.hidden = !hasOutput;
+      renderSimplePath();
+    }
+
+    function renderSimplePath() {
+      const targets = [
+        [simplePathList, simplePathEmpty],
+        [$('#simple-path-inline-list'), $('#simple-path-inline-empty')],
+      ];
+      for (const [list, empty] of targets) {
+        if (!list || !empty) continue;
+        list.replaceChildren();
+        for (const name of facilities) {
+          const item = document.createElement('li');
+          item.textContent = name;
+          list.appendChild(item);
+        }
+        empty.hidden = facilities.length > 0;
+      }
+    }
+
+    if (simplePathButton && simplePathDialog) {
+      simplePathButton.addEventListener('click', () => {
+        renderSimplePath();
+        if (typeof simplePathDialog.showModal === 'function') simplePathDialog.showModal();
+        else simplePathDialog.setAttribute('open', '');
+      });
+    }
+    $('#simple-path-close')?.addEventListener('click', () => {
+      simplePathDialog?.close();
+    });
+    simplePathDialog?.addEventListener('click', (event) => {
+      if (event.target === simplePathDialog) simplePathDialog.close();
+    });
+
   }
 
   function setupBulkPage() {
