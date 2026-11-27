@@ -198,6 +198,15 @@ function cleanLocation(value: string | null | undefined): string {
   return words(value) || "UNKNOWN DETENTION CENTER";
 }
 
+// Ordered list of detention centers visited: one entry per stint, in recorded order.
+export function facilityPath(doc: PathwayDoc): string[] {
+  const centers: string[] = [];
+  for (const stay of doc.stays) {
+    for (const row of stay.rows) centers.push(cleanLocation(row.facility));
+  }
+  return centers;
+}
+
 function cleanArrestLocation(value: string | null | undefined): string {
   return words(value) || "UNKNOWN ARREST LOCATION";
 }

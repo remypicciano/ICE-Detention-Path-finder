@@ -154,9 +154,19 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .panel-head h1 { font-size: 25px; }
 .panel-head .lede { margin-top: 8px; }
 .intake-label { display: none; }
-.lookup-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.lookup-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: stretch; }
 .lookup-form #identifier { padding: 12px 14px; font-size: 15px; }
 .lookup-form .primary { padding: 12px 20px; }
+.inverse { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+.inverse:hover { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+body[data-style="film"] button.inverse { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+body[data-style="film"] button.inverse:hover { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+.simple-path-dialog { max-width: min(92vw, 420px); padding: 16px; border: 1px solid var(--rule); border-radius: 0; background: var(--paper); color: var(--ink); }
+.simple-path-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.simple-path-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.simple-path-head h2 { margin: 0; font-size: 14px; }
+.simple-path-dialog ol { margin: 0; padding-left: 22px; max-height: 50vh; overflow: auto; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.simple-path-dialog li { margin: 2px 0; }
 .dataset-picker { margin: 10px 0 20px; color: var(--graphite); font-size: 12px; }
 .dataset-picker summary { width: max-content; cursor: pointer; }
 .dataset-picker .field { max-width: 280px; margin-top: 10px; }

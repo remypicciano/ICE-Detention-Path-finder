@@ -149,6 +149,7 @@ Bone (#e8ebe9), paper (#f8f9f7), ink (#171a18), graphite (#4b504d), rule (#c3c8c
 ## Components
 
 - **Search bar:** one 1px outline; transparent input; hairline-separated Search button; cyan border only while focus is inside.
+- **Simple path:** second button beside Search, inverted (ink fill on bone; bone fill on ink on staging); disabled until output exists. Opens a small dialog listing every detention center visited, in recorded order.
 - **Buttons:** transparent, square, grey rules; hover brightens text or border, never fills with cyan.
 - **Navigation:** flat text, grey inactive, ink active with a 2px grey underline. Table link is hidden in entry state.
 - **Status:** plain mono text on the field; no colored rule or alert fill.

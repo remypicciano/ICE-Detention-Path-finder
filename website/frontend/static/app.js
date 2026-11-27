@@ -148,6 +148,15 @@
     if (field) field.value = value;
   }
 
+  function readFacilities(raw) {
+    try {
+      const value = JSON.parse(raw || '[]');
+      return Array.isArray(value) ? value.filter((name) => typeof name === 'string') : [];
+    } catch (_error) {
+      return [];
+    }
+  }
+
   function markRevealed() {
     if (body.dataset.style !== 'film') return;
     body.dataset.stage = 'work';
@@ -190,6 +199,11 @@
     let stayCount = Number(body.dataset.stayCount || 0);
     let overrides = JSON.parse(body.dataset.overrides || '{}');
     let pending = false;
+    const simplePathButton = $('#simple-path-button');
+    const simplePathDialog = $('#simple-path-dialog');
+    const simplePathList = $('#simple-path-list');
+    const simplePathEmpty = $('#simple-path-empty');
+    let facilities = readFacilities(body.dataset.facilities);
 
     const currentRelease = () => $('#release')?.value || '';
     const cacheKey = (entered, release, overrideText) =>
@@ -272,6 +286,10 @@
       setHidden('#update-release', release);
       setHidden('#update-overrides', overrideText);
       if (payload.historyEntry) addHistory(payload.historyEntry);
+      facilities = Array.isArray(payload.facilities)
+        ? payload.facilities.filter((name) => typeof name === 'string')
+        : [];
+      syncSimplePath();
       renderRecent();
       if (manualButton) manualButton.disabled = !resultText.value || entered === 'UFAKE-0001';
       const url = new URL(window.location.href);
@@ -295,6 +313,8 @@
       body.dataset.stayCount = '0';
       body.dataset.overrides = '{}';
       delete body.dataset.historyEntry;
+      facilities = [];
+      syncSimplePath();
       setHidden('#overrides-input', '{}');
       overrides = {};
       stayCount = 0;
@@ -414,6 +434,8 @@
       dialog?.close();
       void submitLookup(event.currentTarget, identifier?.value || '', currentRelease(), overrideText);
     });
+    syncSimplePath();
+
   }
 
   function setupBulkPage() {

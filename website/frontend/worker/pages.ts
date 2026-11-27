@@ -2,6 +2,7 @@
 
 import {
   editedDisplayValue,
+  facilityPath,
   WEB_EDITABLE_FIELDS,
   type Overrides,
   type PathwayDoc,
@@ -189,8 +190,8 @@ export function layout(
     )
     .join("");
   const resultAttrs = result
-    ? `data-stay-count="${result.doc.totals.stays}" data-history-entry='${attr(JSON.stringify(result.historyEntry))}' data-overrides='${attr(JSON.stringify(result.overrides))}'`
-    : 'data-stay-count="0" data-overrides=\'{}\'';
+    ? `data-stay-count="${result.doc.totals.stays}" data-history-entry='${attr(JSON.stringify(result.historyEntry))}' data-overrides='${attr(JSON.stringify(result.overrides))}' data-facilities='${attr(JSON.stringify(facilityPath(result.doc)))}'`
+    : 'data-stay-count="0" data-overrides=\'{}\' data-facilities=\'[]\'';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -322,7 +323,16 @@ export function lookupPage(options: IndexOptions): string {
     <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
            placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
     <button type="submit" class="primary">Search</button>
-  </form>`;
+    <button type="button" id="simple-path-button" class="inverse" disabled>Simple path</button>
+  </form>
+  <dialog class="simple-path-dialog" id="simple-path-dialog" aria-labelledby="simple-path-title">
+    <div class="simple-path-head">
+      <h2 id="simple-path-title">Simple path</h2>
+      <button type="button" id="simple-path-close" class="secondary">Close</button>
+    </div>
+    <ol id="simple-path-list"></ol>
+    <p id="simple-path-empty" hidden>No detention centers recorded.</p>
+  </dialog>`;
   const dataset = `<details class="dataset-picker">
     <summary>Dataset</summary>
     <div class="field">

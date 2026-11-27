@@ -3,7 +3,7 @@
 // Request routing, form parsing, and response building. Data access lives in
 // store.ts; HTML lives in pages.ts.
 
-import { parseOverrides } from "./format";
+import { facilityPath, parseOverrides } from "./format";
 import {
   bulkPage,
   datasetOpsPage,
@@ -367,6 +367,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       rows: result.doc.totals.detention_rows,
       overrides: result.overrides,
       historyEntry: result.historyEntry,
+      facilities: facilityPath(result.doc),
     });
   }
 

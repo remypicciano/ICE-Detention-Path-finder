@@ -35,6 +35,7 @@ Production at `https://bronx.remypicciano.me`; staging at `https://bronx-staging
 - Staging opens on one centered search bar; a lookup reveals the top bar, Table tab, release disclosure, pathway, and actions. Staging labels History as "Past lookups" and Help as "Help / About"; production keeps its original labels.
 - Staging has one committed flat film ledger direction. There is no style switcher; legacy `?style=` links resolve to it. Production keeps the untouched two-column Record workbench.
 - Table view reads the same lookup result; it never replaces the rendered pathway or changes search cache keys.
+- Staging adds a **Simple path** button beside Search (inverted color); clicking it opens a small popup listing every detention center (`facility`) the person has been to, in recorded order.
 - Existing UI copy and rendered pathway text stay byte-identical; new Table labels name fields already present in the data.
 
 ## Brand Commitments
