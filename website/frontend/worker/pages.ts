@@ -351,17 +351,12 @@ export function lookupPage(options: IndexOptions): string {
     <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
     <textarea id="result-text" spellcheck="false" rows="14" aria-label="Detention timeline">${escapeHtml(result?.text ?? "")}</textarea>
   </div>`;
-  const entryLinks = `<nav class="entry-links" aria-label="More">
-    <a href="/help">Help / About</a>
-    <a href="/history">Past lookups</a>
-  </nav>`;
   const content = `<section class="single-panel staging-layout">
   ${head}
   ${noticeSlot}
   <div class="intake">
     <p class="intake-label">Search</p>
     ${form}
-    ${entryLinks}
     ${dataset}
   </div>
   ${output}
