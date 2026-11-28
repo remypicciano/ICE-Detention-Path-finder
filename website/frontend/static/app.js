@@ -443,12 +443,7 @@
       const list = $('#simple-path-inline-list');
       const empty = $('#simple-path-inline-empty');
       if (!list || !empty) return;
-      list.replaceChildren();
-      for (const name of facilities) {
-        const item = document.createElement('li');
-        item.textContent = name;
-        list.appendChild(item);
-      }
+      list.textContent = facilities.join(' → ');
       empty.hidden = facilities.length > 0;
     }
 
