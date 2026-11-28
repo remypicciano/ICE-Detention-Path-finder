@@ -333,6 +333,7 @@ export function lookupPage(options: IndexOptions): string {
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
     <span class="simple-path-line" id="simple-path-inline-list"></span>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
+    <div class="simple-path-map" id="simple-path-map" hidden></div>
   </aside>
   ${output}
 </section>
