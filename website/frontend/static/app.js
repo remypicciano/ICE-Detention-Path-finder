@@ -151,7 +151,9 @@
   function readFacilities(raw) {
     try {
       const value = JSON.parse(raw || '[]');
-      return Array.isArray(value) ? value.filter((name) => typeof name === 'string') : [];
+      return Array.isArray(value)
+        ? value.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere) }))
+        : [];
     } catch (_error) {
       return [];
     }
