@@ -149,7 +149,7 @@ Bone (#e8ebe9), paper (#f8f9f7), ink (#171a18), graphite (#4b504d), rule (#c3c8c
 ## Components
 
 - **Search bar:** one 1px outline; transparent input; hairline-separated Search button; cyan border only while focus is inside.
-- **Simple path:** vertical numbered list (`1. …`, `2. …`) on the left, in recorded order, revealed once output exists; every detention center, in a themed hairline box. No button, no popup, no map.
+- **Simple path:** vertical numbered list (`1. …`, `2. …`) on the left, in recorded order, revealed once output exists; detention center name only (no `:CODE`); a center with no book-out date (currently there) is red. No button, no popup, no map.
 - **Buttons:** transparent, square, grey rules; hover brightens text or border, never fills with cyan.
 - **Navigation:** flat text, grey inactive, ink active with a 2px grey underline. Table link is hidden in entry state.
 - **Status:** plain mono text on the field; no colored rule or alert fill.

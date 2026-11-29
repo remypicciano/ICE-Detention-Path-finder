@@ -35,7 +35,7 @@ Production at `https://bronx.remypicciano.me`; staging at `https://bronx-staging
 - Staging home opens on one centered bar; a lookup attaches the pathway output block directly below it in the same instance, not a new page. Staging home removes everything else (no nav, dataset, actions, or other page aspects). Staging labels History as "Past lookups" and Help as "Help / About" on other pages; production keeps its original labels.
 - Staging has one committed flat film ledger direction. There is no style switcher; legacy `?style=` links resolve to it. Production keeps the untouched two-column Record workbench.
 - Table view reads the same lookup result; it never replaces the rendered pathway or changes search cache keys.
-- Staging adds a **Simple path**: a vertical numbered list (`1. …`, `2. …`) on the left of every detention center (`facility`) the person has been to, in recorded order, in addition to the full path in the box below; no button, no popup, no map.
+- Staging adds a **Simple path**: a vertical numbered list (`1. …`, `2. …`) on the left of every detention center (`facility` name only, no `:CODE`) the person has been to, in recorded order, in addition to the full path in the box below; a center with no book-out date (currently there) is red; no button, no popup, no map.
 - Existing UI copy and rendered pathway text stay byte-identical; new Table labels name fields already present in the data.
 
 ## Brand Commitments
