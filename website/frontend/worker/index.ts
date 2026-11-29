@@ -315,7 +315,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       renderIndex({
         manifest: manifestValue,
         result,
-        status: demo.status,
+        status: "",
         error: null,
         updateMessage: null,
         enteredIdentifier: "",
@@ -364,7 +364,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
         identifier: demo.doc.identifier,
         release: releaseKey,
         text: demo.text,
-        status: demo.status,
+        status: "",
         stays: demo.doc.totals.stays,
         rows: demo.doc.totals.detention_rows,
         overrides: {},

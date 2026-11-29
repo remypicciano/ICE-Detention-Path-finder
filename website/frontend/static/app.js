@@ -447,13 +447,6 @@
       if (!list || !empty) return;
       list.replaceChildren();
       facilities.forEach((center, index) => {
-        if (index > 0) {
-          const arrow = document.createElement('li');
-          arrow.className = 'step-arrow';
-          arrow.setAttribute('aria-hidden', 'true');
-          arrow.textContent = '↓';
-          list.appendChild(arrow);
-        }
         const item = document.createElement('li');
         item.className = 'center';
         const num = document.createElement('span');
