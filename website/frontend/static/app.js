@@ -504,7 +504,10 @@
         const ll = [p.lat, p.lng];
         latlngs.push(ll);
         const popup = `<strong>${escHtml(`${index + 1}. ${p.label}`)}</strong>${p.address ? `<br>${escHtml(p.address)}` : ''}`;
-        L.marker(ll, { icon: markerIcon(index + 1) }).addTo(leafletMap).bindPopup(popup);
+        L.marker(ll, { icon: markerIcon(index + 1) })
+          .addTo(leafletMap)
+          .bindPopup(popup)
+          .bindTooltip(`${index + 1}. ${p.label}`, { permanent: true, direction: 'top', className: 'simple-path-label', offset: [0, -10] });
       });
       if (latlngs.length > 1) L.polyline(latlngs, { color: '#b23a22', weight: 2 }).addTo(leafletMap);
       if (latlngs.length === 1) leafletMap.setView(latlngs[0], 12);

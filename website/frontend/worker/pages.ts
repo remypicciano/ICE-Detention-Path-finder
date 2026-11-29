@@ -320,7 +320,8 @@ export function lookupPage(options: IndexOptions): string {
            placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
     <button type="submit" class="primary">Search</button>
   </form>
-  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>`;
+  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
+  <a class="home-button" href="/" aria-label="Home" title="Home">Home</a>`;
   const output = `<div class="output-block">
     <div class="output-head">
       <h2>Pathway</h2>
