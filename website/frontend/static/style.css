@@ -390,8 +390,6 @@ body[data-style="film"][data-bare="1"] .lookup-form {
 body[data-style="film"][data-stage="entry"] .single-panel {
   width: min(720px, 100%); max-width: none; margin: 0;
 }
-body[data-style="film"][data-stage="entry"] .lookup-form #identifier { padding: 18px 18px; font-size: 15px; }
-body[data-style="film"][data-stage="entry"] .lookup-form .primary { padding: 0 24px; }
 
 @media (max-width: 900px) {
   body[data-style="film"] .table-panel .panel-head { max-width: none; }
