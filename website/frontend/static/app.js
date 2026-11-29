@@ -467,16 +467,16 @@
       const index = text.lastIndexOf(':');
       return (index >= 0 ? text.slice(0, index) : text).trim();
     }
-    function svgEl(tag, attrs, text) {
-      const NS = 'http://www.w3.org/2000/svg';
-      const el = document.createElementNS(NS, tag);
-      for (const [key, value] of Object.entries(attrs || {})) el.setAttribute(key, String(value));
-      if (text != null) el.textContent = String(text);
-      return el;
+    let leafletMap = null;
+    function escHtml(value) {
+      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function markerIcon(number) {
+      return window.L.divIcon({ className: 'simple-marker', html: `<span>${number}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
     }
     async function renderSimplePathMap(facilities) {
       const host = $('#simple-path-map');
-      if (!host) return;
+      if (!host || !window.L) { if (host) host.hidden = true; return; }
       const geo = await loadFacilityGeo();
       const points = (facilities || []).map((name) => {
         const info = geo[centerCode(name)] || null;
@@ -488,36 +488,28 @@
       });
       const located = points.filter((p) =>
         typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng));
-      host.replaceChildren();
       if (!located.length) { host.hidden = true; return; }
-      const W = 240, H = 140, pad = 14;
-      let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
-      for (const p of located) {
-        if (p.lng < minLng) minLng = p.lng; if (p.lng > maxLng) maxLng = p.lng;
-        if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat;
-      }
-      const spanX = (maxLng - minLng) || 1;
-      const spanY = (maxLat - minLat) || 1;
-      const xy = (p) => ({
-        x: pad + ((p.lng - minLng) / spanX) * (W - 2 * pad),
-        y: pad + ((maxLat - p.lat) / spanY) * (H - 2 * pad),
-      });
-      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Detention center path map', class: 'simple-path-map-svg' });
-      svg.appendChild(svgEl('title', {}, 'Detention centers from start to finish'));
-      // ordered route across located centers, in recorded order (repeats preserved in list)
-      const route = located.map((p) => { const q = xy(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
-      if (located.length > 1) svg.appendChild(svgEl('polyline', { points: route, fill: 'none', stroke: 'currentColor', 'stroke-width': '1', 'stroke-opacity': '.6' }));
-      located.forEach((p, index) => {
-        const q = xy(p);
-        const group = svgEl('g', {});
-        const title = svgEl('title', {}, `${index + 1}. ${p.label}${p.address ? ` — ${p.address}` : ''}`);
-        group.appendChild(title);
-        group.appendChild(svgEl('circle', { cx: q.x.toFixed(1), cy: q.y.toFixed(1), r: '3', fill: 'currentColor' }));
-        group.appendChild(svgEl('text', { x: (q.x + 4).toFixed(1), y: (q.y - 3).toFixed(1), 'font-size': '5', fill: 'currentColor' }, `${index + 1}. ${p.label}`));
-        svg.appendChild(group);
-      });
-      host.appendChild(svg);
       host.hidden = false;
+      const L = window.L;
+      if (!leafletMap) {
+        leafletMap = L.map(host, { scrollWheelZoom: false }).setView([located[0].lat, located[0].lng], 4);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(leafletMap);
+      }
+      leafletMap.eachLayer((layer) => { if (!(layer instanceof L.TileLayer)) leafletMap.removeLayer(layer); });
+      const latlngs = [];
+      located.forEach((p, index) => {
+        const ll = [p.lat, p.lng];
+        latlngs.push(ll);
+        const popup = `<strong>${escHtml(`${index + 1}. ${p.label}`)}</strong>${p.address ? `<br>${escHtml(p.address)}` : ''}`;
+        L.marker(ll, { icon: markerIcon(index + 1) }).addTo(leafletMap).bindPopup(popup);
+      });
+      if (latlngs.length > 1) L.polyline(latlngs, { color: '#b23a22', weight: 2 }).addTo(leafletMap);
+      if (latlngs.length === 1) leafletMap.setView(latlngs[0], 12);
+      else leafletMap.fitBounds(latlngs, { padding: [24, 24] });
+      leafletMap.invalidateSize();
     }
 
   }

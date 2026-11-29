@@ -420,5 +420,7 @@ body[data-bare="1"] .footer { display: none; }
 .help-badge { position: fixed; z-index: 21; top: 16px; right: 18px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 700; text-decoration: none; }
 .help-badge:hover { border-color: var(--ink); color: var(--ink); }
 body[data-style="film"] .help-badge { border-radius: 0; }
-.simple-path-map { margin-top: 10px; max-width: 320px; }
-.simple-path-map-svg { width: 100%; height: auto; display: block; }
+.simple-path-map { margin-top: 10px; width: 100%; max-width: 360px; height: 240px; border: 1px solid var(--rule); background: var(--paper); }
+.simple-marker { }
+.simple-marker span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+body[data-style="film"] .simple-marker span { border-color: #dbe3e4; background: #111619; color: #dbe3e4; }

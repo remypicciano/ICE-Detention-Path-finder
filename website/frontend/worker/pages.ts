@@ -202,6 +202,8 @@ export function layout(
   <title>${attr(title)} · Bronx</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/leaflet/leaflet.css">
+  <script src="/leaflet/leaflet.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body data-base="" ${bare ? 'data-bare="1"' : ""} ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
