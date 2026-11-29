@@ -410,11 +410,13 @@ body[data-style="film"][data-stage="entry"] .single-panel {
 /* Bare staging home: bar + optional simple-path aside + output only. */
 body[data-bare="1"] .topbar,
 body[data-bare="1"] .footer { display: none; }
-.staging-layout.bare { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "form form" "list output"; }
+body[data-style="film"] .staging-layout.bare,
+.staging-layout.bare { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "form form" "list output"; row-gap: 8px; column-gap: 12px; }
 .staging-layout.bare .simple-path-inline { grid-area: list; justify-self: start; align-self: start; }
 .simple-path-inline { align-self: start; padding: 10px 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.6; max-width: 100%; }
 .simple-path-inline ol { margin: 0; padding-left: 22px; }
 .simple-path-inline li { margin: 2px 0; }
+.simple-path-inline li + li::before { content: "↓"; display: block; width: 100%; text-align: center; color: var(--graphite); margin: 4px 0; line-height: 1; }
 .simple-path-inline li.currently-there { color: var(--vermilion, #b23a22); font-weight: 700; }
 
 .help-badge { position: fixed; z-index: 21; top: 16px; right: 18px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 700; text-decoration: none; }
