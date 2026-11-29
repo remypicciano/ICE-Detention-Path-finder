@@ -198,11 +198,19 @@ function cleanLocation(value: string | null | undefined): string {
   return words(value) || "UNKNOWN DETENTION CENTER";
 }
 
+export type SimpleCenter = { name: string; currentlyThere: boolean };
+
 // Ordered list of detention centers visited: one entry per stint, in recorded order.
-export function facilityPath(doc: PathwayDoc): string[] {
-  const centers: string[] = [];
+// name is the center name only (no `:CODE` suffix); currentlyThere = no book-out date.
+export function facilityPath(doc: PathwayDoc): SimpleCenter[] {
+  const centers: SimpleCenter[] = [];
   for (const stay of doc.stays) {
-    for (const row of stay.rows) centers.push(cleanLocation(row.facility));
+    for (const row of stay.rows) {
+      const full = cleanLocation(row.facility);
+      const split = full.lastIndexOf(":");
+      const name = split >= 0 ? full.slice(0, split).trim() : full;
+      centers.push({ name, currentlyThere: !row.book_out });
+    }
   }
   return centers;
 }

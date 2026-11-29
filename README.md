@@ -50,8 +50,11 @@ The same lookup engine is also served on Cloudflare Workers Free + R2 Free:
 - Production: <https://bronx.remypicciano.me>
 - Staging: <https://bronx-staging.remypicciano.me>
 
-Staging uses a one-panel lookup with the **Datasets** tab; production keeps the
-original workbench. Both render identical pathway text. Source lives in
+Staging uses a bare one-panel lookup: a centered, non-moving bar (no page nav,
+no hero, no dataset/actions), `?` help top-right, ice-cube home top-left, an
+in-place pathway box, and a vertical **simple path** list of detention centers
+on the left; production keeps the original workbench. Both render identical
+pathway text. Source lives in
 [`website/`](website/README.md), split into an offline index pipeline
 (`website/offline/`) and the Worker plus browser assets (`website/frontend/`).
 The build reads the root [`data-sources.json`](data-sources.json), the same URL

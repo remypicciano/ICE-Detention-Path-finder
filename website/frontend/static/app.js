@@ -283,7 +283,7 @@
       setHidden('#update-overrides', overrideText);
       if (payload.historyEntry) addHistory(payload.historyEntry);
       facilities = Array.isArray(payload.facilities)
-        ? payload.facilities.filter((name) => typeof name === 'string')
+        ? payload.facilities.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere) }))
         : [];
       syncSimplePath();
       renderRecent();
@@ -443,76 +443,14 @@
       const list = $('#simple-path-inline-list');
       const empty = $('#simple-path-inline-empty');
       if (!list || !empty) return;
-      list.textContent = facilities.join(' → ');
-      empty.hidden = facilities.length > 0;
-      void renderSimplePathMap(facilities);
-    }
-
-    let facilityGeo = null;
-    async function loadFacilityGeo() {
-      if (facilityGeo) return facilityGeo;
-      try {
-        const response = await fetch('/facility-geo.json');
-        facilityGeo = await response.json();
-      } catch (_error) { facilityGeo = {}; }
-      return facilityGeo;
-    }
-    function centerCode(name) {
-      const text = String(name || '');
-      const index = text.lastIndexOf(':');
-      return (index >= 0 ? text.slice(index + 1) : text).trim().toUpperCase();
-    }
-    function centerName(name) {
-      const text = String(name || '');
-      const index = text.lastIndexOf(':');
-      return (index >= 0 ? text.slice(0, index) : text).trim();
-    }
-    let leafletMap = null;
-    function escHtml(value) {
-      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-    function markerIcon(number) {
-      return window.L.divIcon({ className: 'simple-marker', html: `<span>${number}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
-    }
-    async function renderSimplePathMap(facilities) {
-      const host = $('#simple-path-map');
-      if (!host || !window.L) { if (host) host.hidden = true; return; }
-      const geo = await loadFacilityGeo();
-      const points = (facilities || []).map((name) => {
-        const info = geo[centerCode(name)] || null;
-        const label = info && info.name ? info.name : centerName(name);
-        const address = info ? (info.address || null) : null;
-        const lat = info ? info.lat : null;
-        const lng = info ? info.lng : null;
-        return { label, address, lat, lng };
-      });
-      const located = points.filter((p) =>
-        typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng));
-      if (!located.length) { host.hidden = true; return; }
-      host.hidden = false;
-      const L = window.L;
-      if (!leafletMap) {
-        leafletMap = L.map(host, { scrollWheelZoom: false }).setView([located[0].lat, located[0].lng], 4);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }).addTo(leafletMap);
+      list.replaceChildren();
+      for (const center of facilities) {
+        const item = document.createElement('li');
+        item.textContent = center.name;
+        if (center.currentlyThere) item.classList.add('currently-there');
+        list.appendChild(item);
       }
-      leafletMap.eachLayer((layer) => { if (!(layer instanceof L.TileLayer)) leafletMap.removeLayer(layer); });
-      const latlngs = [];
-      located.forEach((p, index) => {
-        const ll = [p.lat, p.lng];
-        latlngs.push(ll);
-        const popup = `<strong>${escHtml(`${index + 1}. ${p.label}`)}</strong>${p.address ? `<br>${escHtml(p.address)}` : ''}`;
-        L.marker(ll, { icon: markerIcon(index + 1) })
-          .addTo(leafletMap)
-          .bindPopup(popup)
-          .bindTooltip(`${index + 1}. ${p.label}`, { permanent: true, direction: 'top', className: 'simple-path-label', offset: [0, -10] });
-      });
-      if (latlngs.length > 1) L.polyline(latlngs, { color: '#b23a22', weight: 2 }).addTo(leafletMap);
-      if (latlngs.length === 1) leafletMap.setView(latlngs[0], 12);
-      else leafletMap.fitBounds(latlngs, { padding: [24, 24] });
-      leafletMap.invalidateSize();
+      empty.hidden = facilities.length > 0;
     }
 
   }

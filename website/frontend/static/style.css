@@ -412,33 +412,19 @@ body[data-style="film"][data-stage="entry"] .lookup-form .primary { padding: 0 2
 /* Bare staging home: bar + optional simple-path aside + output only. */
 body[data-bare="1"] .topbar,
 body[data-bare="1"] .footer { display: none; }
-.staging-layout.bare { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "list" "output"; }
-.staging-layout.bare .simple-path-inline { grid-area: list; justify-self: center; }
+.staging-layout.bare { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "form form" "list output"; }
+.staging-layout.bare .simple-path-inline { grid-area: list; justify-self: start; align-self: start; }
 .simple-path-inline { align-self: start; padding: 10px 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.6; max-width: 100%; }
-.simple-path-line { display: block; }
+.simple-path-inline ol { margin: 0; padding-left: 22px; }
+.simple-path-inline li { margin: 2px 0; }
+.simple-path-inline li.currently-there { color: var(--vermilion, #b23a22); font-weight: 700; }
 
 .help-badge { position: fixed; z-index: 21; top: 16px; right: 18px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 700; text-decoration: none; }
 .help-badge:hover { border-color: var(--ink); color: var(--ink); }
 body[data-style="film"] .help-badge { border-radius: 0; }
-.simple-path-map { margin-top: 10px; width: 100%; max-width: 360px; height: 240px; border: 1px solid var(--rule); background: var(--paper); }
-.simple-marker { }
-.simple-marker span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 700; }
-body[data-style="film"] .simple-marker span { border-color: #dbe3e4; background: #111619; color: #dbe3e4; }
 
 /* home button + simple path map theme */
-.home-button { position: fixed; z-index: 21; top: 16px; left: 18px; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 600; font-size: 12px; text-decoration: none; }
+.home-button { position: fixed; z-index: 21; top: 16px; left: 18px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); text-decoration: none; }
+.home-button img { width: 28px; height: 28px; display: block; }
 .home-button:hover { border-color: var(--ink); }
 body[data-style="film"] .home-button { border-radius: 0; }
-.simple-path-map { color: var(--ink); }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); box-shadow: none; border-radius: 0; }
-.leaflet-popup-content { font-family: var(--sans); font-size: 12px; }
-.leaflet-popup-content strong { font-family: var(--mono); }
-.leaflet-popup-close-button { color: var(--ink); }
-.leaflet-bar, .leaflet-bar a { border-radius: 0; border-color: var(--rule); background: var(--paper); color: var(--ink); }
-.leaflet-control-attribution { background: var(--paper); color: var(--graphite); font-size: 10px; }
-.leaflet-control-attribution a { color: var(--ink); }
-.leaflet-tooltip.simple-path-label { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 2px 6px; white-space: nowrap; }
-.leaflet-tooltip.simple-path-label::before { border-top-color: var(--rule); }
-.simple-marker span { box-shadow: none; }
-body[data-style="film"] .leaflet-tile-pane { filter: grayscale(1) invert(0); }
-body[data-style="film"] .simple-path-map { border-color: var(--rule); }

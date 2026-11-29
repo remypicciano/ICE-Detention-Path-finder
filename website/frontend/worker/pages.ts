@@ -202,8 +202,6 @@ export function layout(
   <title>${attr(title)} · Bronx</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/leaflet/leaflet.css">
-  <script src="/leaflet/leaflet.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body data-base="" ${bare ? 'data-bare="1"' : ""} ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
@@ -321,7 +319,7 @@ export function lookupPage(options: IndexOptions): string {
     <button type="submit" class="primary">Search</button>
   </form>
   <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
-  <a class="home-button" href="/" aria-label="Home" title="Home">Home</a>`;
+  <a class="home-button" href="/" aria-label="Home" title="Home"><img src="/ice-cube.png" alt="" width="28" height="28"></a>`;
   const output = `<div class="output-block">
     <div class="output-head">
       <h2>Pathway</h2>
@@ -334,9 +332,8 @@ export function lookupPage(options: IndexOptions): string {
     ${form}
   </div>
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
-    <span class="simple-path-line" id="simple-path-inline-list"></span>
+    <ol id="simple-path-inline-list"></ol>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
-    <div class="simple-path-map" id="simple-path-map" hidden></div>
   </aside>
   ${output}
 </section>
