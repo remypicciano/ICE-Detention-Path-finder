@@ -446,12 +446,27 @@
       const empty = $('#simple-path-inline-empty');
       if (!list || !empty) return;
       list.replaceChildren();
-      for (const center of facilities) {
+      facilities.forEach((center, index) => {
+        if (index > 0) {
+          const arrow = document.createElement('li');
+          arrow.className = 'step-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '↓';
+          list.appendChild(arrow);
+        }
         const item = document.createElement('li');
-        item.textContent = center.name;
+        item.className = 'center';
+        const num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = `${index + 1}.`;
+        const label = document.createElement('span');
+        label.className = 'center-name';
+        label.textContent = center.name;
+        item.appendChild(num);
+        item.appendChild(label);
         if (center.currentlyThere) item.classList.add('currently-there');
         list.appendChild(item);
-      }
+      });
       empty.hidden = facilities.length > 0;
     }
 

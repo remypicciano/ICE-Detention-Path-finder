@@ -332,7 +332,7 @@ export function lookupPage(options: IndexOptions): string {
     ${form}
   </div>
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
-    <ol id="simple-path-inline-list"></ol>
+    <ul id="simple-path-inline-list"></ul>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
   </aside>
   ${output}
