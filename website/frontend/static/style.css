@@ -412,6 +412,9 @@ body[data-bare="1"] .topbar,
 body[data-bare="1"] .footer { display: none; }
 body[data-style="film"] .staging-layout.bare,
 .staging-layout.bare { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "form form" "list output"; row-gap: 8px; column-gap: 12px; }
+body[data-style="film"][data-bare="1"] .staging-layout .intake { display: contents; }
+body[data-style="film"] .staging-layout.bare .output-block { grid-area: output; }
+body[data-style="film"][data-bare="1"] .lookup-form { grid-column: 1 / -1; width: min(720px, 100%); }
 .staging-layout.bare .simple-path-inline { grid-area: list; justify-self: start; align-self: start; }
 .simple-path-inline { align-self: start; padding: 10px 12px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 1.6; max-width: 100%; }
 .simple-path-inline ol { margin: 0; padding-left: 22px; }
