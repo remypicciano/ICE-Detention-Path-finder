@@ -332,6 +332,7 @@ export function lookupPage(options: IndexOptions): string {
     ${form}
   </div>
   <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
+    <button type="button" id="person-button" class="person-button">Person</button>
     <ul id="simple-path-inline-list"></ul>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
   </aside>
@@ -341,6 +342,13 @@ export function lookupPage(options: IndexOptions): string {
       <button type="button" id="center-panel-close" class="secondary">Close</button>
     </div>
     <dl id="center-panel-body"></dl>
+  </dialog>
+  <dialog class="center-panel person-panel" id="person-panel" aria-labelledby="person-panel-title">
+    <div class="simple-path-head">
+      <h2 id="person-panel-title">Person</h2>
+      <button type="button" id="person-panel-close" class="secondary">Close</button>
+    </div>
+    <dl id="person-panel-body"></dl>
   </dialog>
   ${output}
 </section>

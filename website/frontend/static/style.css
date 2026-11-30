@@ -445,3 +445,5 @@ body[data-style="film"] .home-button { border-radius: 0; }
 .center-panel dt { color: var(--graphite); text-transform: uppercase; letter-spacing: .08em; font-size: 10px; }
 .center-panel dd { margin: 0; font-family: var(--mono); }
 .center-panel.currently-there h2, .center-panel.currently-there dd:last-child { color: var(--vermilion, #b23a22); }
+.person-button { display: block; width: 100%; margin-bottom: 8px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 0; background: var(--ink); color: var(--bone); font-family: var(--sans); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+.person-button:hover { opacity: .85; }

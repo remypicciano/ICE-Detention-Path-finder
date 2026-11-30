@@ -299,6 +299,8 @@
         : [];
       syncSimplePath();
     $('#center-panel-close')?.addEventListener('click', () => $('#center-panel')?.close());
+    $('#person-button')?.addEventListener('click', openPersonPanel);
+    $('#person-panel-close')?.addEventListener('click', () => $('#person-panel')?.close());
       renderRecent();
       if (manualButton) manualButton.disabled = !resultText.value || entered === 'UFAKE-0001';
       const url = new URL(window.location.href);
@@ -453,6 +455,29 @@
     }
 
 
+
+    function openPersonPanel() {
+      const panel = $('#person-panel'); if (!panel) return;
+      const body = $('#person-panel-body'); if (!body) return;
+      body.replaceChildren();
+      const history = readHistory();
+      const enteredId = ($('#identifier')?.value || '').trim();
+      const recent = history.find((h) => (h.identifier || '') === enteredId) || history[history.length - 1] || null;
+      const rows = [
+        ['Identifier', enteredId || (recent && recent.identifier) || '—'],
+        ['Stays', String(document.body.dataset.stayCount || '0')],
+        ['Centers', String(($('#simple-path-inline-list')?.children.length || 0))],
+        ['Currently there', String($('#simple-path-inline-list')?.querySelectorAll('.currently-there').length || 0)],
+        ['Recorded rows', String(($('#result-text')?.value.match(/\[Book-in:/g) || []).length || 0)],
+        ['Last searched', recent && recent.searched_at ? new Date(recent.searched_at).toLocaleString() : '—'],
+      ];
+      for (const [key, value] of rows) {
+        const dt = document.createElement('dt'); dt.textContent = key;
+        const dd = document.createElement('dd'); dd.textContent = value;
+        body.appendChild(dt); body.appendChild(dd);
+      }
+      if (typeof panel.showModal === 'function') panel.showModal(); else panel.setAttribute('open', '');
+    }
     function openCenterPanel(center, number) {
       const panel = $('#center-panel');
       if (!panel) return;
