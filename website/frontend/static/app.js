@@ -152,7 +152,7 @@
     try {
       const value = JSON.parse(raw || '[]');
       return Array.isArray(value)
-        ? value.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere) }))
+        ? value.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere), ...(c.code ? { code: c.code } : {}) }))
         : [];
     } catch (_error) {
       return [];
@@ -202,6 +202,16 @@
     let overrides = JSON.parse(body.dataset.overrides || '{}');
     let pending = false;
     let facilities = readFacilities(body.dataset.facilities);
+    let facilityDetail = null;
+    async function loadFacilityDetail() {
+      if (facilityDetail) return facilityDetail;
+      try { const r = await fetch('/facility-detail.json'); facilityDetail = await r.json(); } catch (_e) { facilityDetail = {}; }
+      return facilityDetail;
+    }
+    function centerCode(name) {
+      const text = String(name || ''); const i = text.lastIndexOf(':');
+      return (i >= 0 ? text.slice(i + 1) : text).trim().toUpperCase();
+    }
 
     const currentRelease = () => $('#release')?.value || '';
     const cacheKey = (entered, release, overrideText) =>
@@ -285,7 +295,7 @@
       setHidden('#update-overrides', overrideText);
       if (payload.historyEntry) addHistory(payload.historyEntry);
       facilities = Array.isArray(payload.facilities)
-        ? payload.facilities.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere) }))
+        ? payload.facilities.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere), ...(c.code ? { code: c.code } : {}) }))
         : [];
       syncSimplePath();
     $('#center-panel-close')?.addEventListener('click', () => $('#center-panel')?.close());
@@ -460,6 +470,24 @@
           const dd = document.createElement('dd'); dd.textContent = value;
           body.appendChild(dt); body.appendChild(dd);
         }
+        // enrich with facilities-latest detail (address, code, geo, court, …)
+        void (async () => {
+          const detail = (await loadFacilityDetail())[(center.code || centerCode(center.name)).toUpperCase()] || null;
+          if (!detail) return;
+          const extra = [
+            ['Code', detail.code], ['Address', detail.addressFull || detail.address],
+            ['City', detail.city], ['State', detail.state], ['ZIP', detail.zip], ['County', detail.county],
+            ['Field office', detail.fieldOffice], ['Court', detail.courtDistrict],
+            ['Court circuit', detail.courtCircuit], ['Metro area', detail.cbsa],
+            ['Coordinates', (typeof detail.lat === 'number' && typeof detail.lng === 'number') ? `${detail.lat}, ${detail.lng}` : null],
+          ];
+          for (const [key, value] of extra) {
+            if (value == null || value === '') continue;
+            const dt = document.createElement('dt'); dt.textContent = key;
+            const dd = document.createElement('dd'); dd.textContent = String(value);
+            body.appendChild(dt); body.appendChild(dd);
+          }
+        })();
       }
       panel.classList.toggle('currently-there', Boolean(center.currentlyThere));
       if (typeof panel.showModal === 'function') panel.showModal(); else panel.setAttribute('open', '');

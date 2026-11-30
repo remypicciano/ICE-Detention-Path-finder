@@ -198,7 +198,7 @@ function cleanLocation(value: string | null | undefined): string {
   return words(value) || "UNKNOWN DETENTION CENTER";
 }
 
-export type SimpleCenter = { name: string; currentlyThere: boolean };
+export type SimpleCenter = { name: string; currentlyThere: boolean; code?: string };
 
 // Ordered list of detention centers visited: one entry per stint, in recorded order.
 // name is the center name only (no `:CODE` suffix); currentlyThere = no book-out date.
@@ -209,7 +209,8 @@ export function facilityPath(doc: PathwayDoc): SimpleCenter[] {
       const full = cleanLocation(row.facility);
       const split = full.lastIndexOf(":");
       const name = split >= 0 ? full.slice(0, split).trim() : full;
-      centers.push({ name, currentlyThere: !row.book_out });
+      const code = split >= 0 ? full.slice(split + 1).trim().toUpperCase() : "";
+      centers.push({ name, currentlyThere: !row.book_out, ...(code ? { code } : {}) });
     }
   }
   return centers;
