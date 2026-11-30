@@ -420,6 +420,9 @@ body[data-style="film"][data-bare="1"] .lookup-form { grid-column: 1 / -1; width
 .simple-path-inline ul { margin: 0; padding: 0; list-style: none; }
 .simple-path-inline li { margin: 2px 0; }
 .simple-path-inline li.center { display: flex; align-items: baseline; gap: 8px; }
+.center-button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 6px; margin: -4px -6px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.center-button:hover, .center-button:focus-visible { background: var(--rule); color: var(--ink); }
+.center-button .num { color: var(--graphite); }
 .simple-path-inline .num { flex: 0 0 auto; color: var(--graphite); font-variant-numeric: tabular-nums; }
 .simple-path-inline .center-name { flex: 1 1 auto; min-width: 0; }
 .simple-path-inline li.currently-there { color: var(--vermilion, #b23a22); font-weight: 700; }
@@ -433,3 +436,12 @@ body[data-style="film"] .help-badge { border-radius: 0; }
 .home-button img { width: 28px; height: 28px; display: block; }
 .home-button:hover { border-color: var(--ink); }
 body[data-style="film"] .home-button { border-radius: 0; }
+
+.center-panel { max-width: min(92vw, 420px); padding: 16px; border: 1px solid var(--rule); border-radius: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.center-panel::backdrop { background: rgba(0, 0, 0, .5); }
+.center-panel .simple-path-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.center-panel h2 { margin: 0; font-family: var(--mono); font-size: 14px; }
+.center-panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 12px; }
+.center-panel dt { color: var(--graphite); text-transform: uppercase; letter-spacing: .08em; font-size: 10px; }
+.center-panel dd { margin: 0; font-family: var(--mono); }
+.center-panel.currently-there h2, .center-panel.currently-there dd:last-child { color: var(--vermilion, #b23a22); }

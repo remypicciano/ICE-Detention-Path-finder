@@ -335,6 +335,13 @@ export function lookupPage(options: IndexOptions): string {
     <ul id="simple-path-inline-list"></ul>
     <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
   </aside>
+  <dialog class="center-panel" id="center-panel" aria-labelledby="center-panel-title">
+    <div class="simple-path-head">
+      <h2 id="center-panel-title">Detention center</h2>
+      <button type="button" id="center-panel-close" class="secondary">Close</button>
+    </div>
+    <dl id="center-panel-body"></dl>
+  </dialog>
   ${output}
 </section>
 

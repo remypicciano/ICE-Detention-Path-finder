@@ -288,6 +288,7 @@
         ? payload.facilities.filter((c) => c && typeof c.name === 'string').map((c) => ({ name: c.name, currentlyThere: Boolean(c.currentlyThere) }))
         : [];
       syncSimplePath();
+    $('#center-panel-close')?.addEventListener('click', () => $('#center-panel')?.close());
       renderRecent();
       if (manualButton) manualButton.disabled = !resultText.value || entered === 'UFAKE-0001';
       const url = new URL(window.location.href);
@@ -441,6 +442,28 @@
       renderSimplePath();
     }
 
+
+    function openCenterPanel(center, number) {
+      const panel = $('#center-panel');
+      if (!panel) return;
+      const title = $('#center-panel-title');
+      const body = $('#center-panel-body');
+      if (title) title.textContent = `${number}. ${center.name}`;
+      if (body) {
+        body.replaceChildren();
+        const rows = [
+          ['Status', center.currentlyThere ? 'Currently there (no book-out)' : 'Released'],
+          ['Detention center', center.name],
+        ];
+        for (const [key, value] of rows) {
+          const dt = document.createElement('dt'); dt.textContent = key;
+          const dd = document.createElement('dd'); dd.textContent = value;
+          body.appendChild(dt); body.appendChild(dd);
+        }
+      }
+      panel.classList.toggle('currently-there', Boolean(center.currentlyThere));
+      if (typeof panel.showModal === 'function') panel.showModal(); else panel.setAttribute('open', '');
+    }
     function renderSimplePath() {
       const list = $('#simple-path-inline-list');
       const empty = $('#simple-path-inline-empty');
@@ -449,14 +472,19 @@
       facilities.forEach((center, index) => {
         const item = document.createElement('li');
         item.className = 'center';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'center-button';
         const num = document.createElement('span');
         num.className = 'num';
         num.textContent = `${index + 1}.`;
         const label = document.createElement('span');
         label.className = 'center-name';
         label.textContent = center.name;
-        item.appendChild(num);
-        item.appendChild(label);
+        button.appendChild(num);
+        button.appendChild(label);
+        button.addEventListener('click', () => openCenterPanel(center, index + 1));
+        item.appendChild(button);
         if (center.currentlyThere) item.classList.add('currently-there');
         list.appendChild(item);
       });
