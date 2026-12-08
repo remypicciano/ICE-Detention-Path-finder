@@ -204,7 +204,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const style = styleFor(url.searchParams.get("style"));
 
   if (path === "/health") return text("ok");
-  if (path === "/style.css" || path === "/app.js" || path === "/favicon.ico") {
+  const ASSETS = ["/style.css", "/app.js", "/favicon.ico", "/ice-cube.png", "/facility-detail.json"];
+  if (request.method === "GET" && ASSETS.includes(path)) {
     return env.ASSETS.fetch(request);
   }
 
@@ -244,7 +245,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     );
   }
 
-  if (request.method === "GET" && single && path === "/table") {
+  if (request.method === "GET" && path === "/table") {
     const query = url.searchParams.get("q") || "";
     const releaseKey = url.searchParams.get("release") || manifestValue.default_release;
     if (!query) {
@@ -472,6 +473,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
         manifest: manifestValue,
         ...defaultResult(),
         status: "Update check complete.",
+        error: null,
         updateMessage: message,
         enteredIdentifier: clean(form.get("identifier")),
         enteredRelease: clean(form.get("release")) || manifestValue.default_release,

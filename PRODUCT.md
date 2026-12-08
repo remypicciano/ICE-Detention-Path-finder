@@ -32,15 +32,15 @@ Production at `https://bronx.remypicciano.me`; staging at `https://bronx-staging
 - History lives only in browser `localStorage` (`bronx.history.v1`).
 - Free-tier Cloudflare only: Workers Free + R2 Free. No paid Workers, containers, or public API.
 - Staging and production use separate Workers and R2 buckets.
-- Staging home opens on one centered bar; a lookup attaches the pathway output block directly below it in the same instance, not a new page. Staging home removes everything else (no nav, dataset, actions, or other page aspects). Staging labels History as "Past lookups" and Help as "Help / About" on other pages; production keeps its original labels.
-- Staging has one committed flat film ledger direction. There is no style switcher; legacy `?style=` links resolve to it. Production keeps the untouched two-column Record workbench.
-- Table view reads the same lookup result; it never replaces the rendered pathway or changes search cache keys.
-- Staging adds a **Simple path**: a vertical numbered list (`1. …`, `2. …`) on the left of every detention center (`facility` name only, no `:CODE`) the person has been to, in recorded order, in addition to the full path in the box below; a center with no book-out date (currently there) is red; no arrows, no button, no popup, no map.
+- **Simplified dark-mode redesign (current).** One centered search bar (`unique_identifier`/`stay_ID`/`stint_ID` + Search), nothing else on home; **result opens in a popup** (`<dialog>`) with the full pathway first, then a simple version; **Table view preserved** ("table look excellent"); simple **dark mode**; minimal chrome. No sidebar/Notion shell. Legacy `?style=` inert. 
+- A lookup attaches output in a popup, not a new page. Popup order: full pathway, then simple version.
+- **Full pathway preserved.** Complete detailed output first, byte-identical to `formatPathway()` (editable; Copy + source-only Export read it).
+- **Simple version preserved.** Then, a vertical numbered list of just the **detention centers** in recorded order (`facility` name only, no `:CODE`, no other fields); currently-there (no book-out date) is red. NOT called "data centers".
 - Existing UI copy and rendered pathway text stay byte-identical; new Table labels name fields already present in the data.
 
 ## Brand Commitments
 
-Name and product language come from the existing desktop app and current web UI. The user explicitly requires keeping existing functionality, data, and copy, and pinned staging to a flat film ledger with one centered bar. Production must stay on the original workbench. No new voice, logo, claim, testimonial, or metric may be invented.
+Name and product language come from the existing desktop app and current web UI. Rendered pathway text stays byte-identical. Current redesign: simplified **dark mode**, single centered search bar, result **popup**, full output + simple detention-path version, table view kept. No invented facts; use "detention center", not "data centers".
 
 ## Evidence on Hand
 

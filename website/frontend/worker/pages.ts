@@ -1,4 +1,9 @@
 // Server-rendered HTML. No data access or request routing here.
+//
+// Visual world: Notion-style operating surface (see /DESIGN.md).
+// One shell for every route; every person is a page in the sidebar.
+// Rendered pathway text is produced by format.ts and is byte-identical;
+// nothing in this file alters `result.text`.
 
 import {
   editedDisplayValue,
@@ -6,6 +11,7 @@ import {
   WEB_EDITABLE_FIELDS,
   type Overrides,
   type PathwayDoc,
+  type SimpleCenter,
 } from "./format";
 
 export type ReleaseInfo = {
@@ -25,10 +31,10 @@ export type Manifest = {
   releases: ReleaseInfo[];
 };
 
+// Style names remain accepted for old links; rendering is one committed world.
 export const STYLES = ["record", "film"] as const;
 export type Style = (typeof STYLES)[number];
 
-// Old style links keep working, but staging now has one committed direction.
 const STYLE_ALIASES: Record<string, Style> = {
   console: "film",
   dossier: "film",
@@ -105,12 +111,35 @@ function releaseOptions(releases: ReleaseInfo[], selected: string): string {
     .join("");
 }
 
-// Staging has one committed direction. Older ?style= links resolve to film;
-// production always renders the record workbench.
+// ---------------------------------------------------------------------------
+// Inline SVG icons. No icon font, no emoji; every icon is aria-hidden.
+// ---------------------------------------------------------------------------
+
+const ICONS = {
+  search: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>`,
+  home: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7"/><path d="M4 6.5V13h8V6.5"/></svg>`,
+  table: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M2 6h12M6 6v7.5"/></svg>`,
+  bulk: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2.5h8v11H4z"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>`,
+  history: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.4"/></svg>`,
+  datasets: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="8" cy="3.5" rx="5.5" ry="2"/><path d="M2.5 3.5v9c0 1.1 2.46 2 5.5 2s5.5-.9 5.5-2v-9"/><path d="M2.5 8c0 1.1 2.46 2 5.5 2s5.5-.9 5.5-2"/></svg>`,
+  help: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.9 1.4c-.6.5-1.2.8-1.2 1.6"/><circle cx="8" cy="11.4" r=".4" fill="currentColor" stroke="none"/></svg>`,
+  person: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M3.5 13c.6-2.4 2.4-3.6 4.5-3.6s3.9 1.2 4.5 3.6"/></svg>`,
+  page: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>`,
+  list: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.5" cy="4" r=".6" fill="currentColor" stroke="none"/><circle cx="2.5" cy="8" r=".6" fill="currentColor" stroke="none"/><circle cx="2.5" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>`,
+  copy: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>`,
+  download: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2.5v8"/><path d="M4.5 7 8 10.5 11.5 7"/><path d="M3 13h10"/></svg>`,
+  edit: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 2.5 13.5 5 5.5 13H3v-2.5z"/></svg>`,
+  update: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5V5h-2.5"/></svg>`,
+  menu: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>`,
+} as const;
+
 function overlayForms(overrides: Overrides, view = "search"): string {
   return `<dialog id="manual-dialog" class="modal">
   <form id="manual-form" method="post" action="/manual" class="stack">
-    <h2>Manual entries</h2>
+    <div class="modal-head">
+      <h2>Manual entries</h2>
+      <button type="button" id="manual-cancel" class="icon-button secondary" aria-label="Close">✕</button>
+    </div>
     <p class="hint">Leave a box empty to publish the recorded value. A filled box replaces it and is tagged <code>[MANUAL_EDIT original=…]</code> where it lands. “All stays” applies everywhere a stay does not override it.</p>
     <input type="hidden" name="identifier" id="manual-identifier">
     <input type="hidden" name="release" id="manual-release">
@@ -119,7 +148,6 @@ function overlayForms(overrides: Overrides, view = "search"): string {
     <div id="manual-fields" class="manual-fields"></div>
     <div class="modal-actions">
       <button type="button" id="manual-clear" class="secondary">Clear all</button>
-      <button type="button" id="manual-cancel" class="secondary">Cancel</button>
       <button type="submit" class="primary">Apply</button>
     </div>
   </form>
@@ -135,7 +163,15 @@ function overlayForms(overrides: Overrides, view = "search"): string {
   <input type="hidden" name="release" id="update-release">
   <input type="hidden" name="overrides" id="update-overrides">
   <input type="hidden" name="view" value="${attr(view)}">
-</form>`;
+</form>
+
+<dialog class="center-panel" id="center-panel" aria-labelledby="center-panel-title">
+  <div class="simple-path-head">
+    <h2 id="center-panel-title">Detention center</h2>
+    <button type="button" id="center-panel-close" class="secondary">Close</button>
+  </div>
+  <dl id="center-panel-body"></dl>
+</dialog>`;
 }
 
 function notices(options: IndexOptions): string {
@@ -162,200 +198,141 @@ function tableQueryHref(identifier: string, release: string, overrides: Override
   return `/table?${params.toString()}`;
 }
 
+// ---------------------------------------------------------------------------
+// App shell: Notion-style sidebar + main. `staging` no longer forks visuals.
+// ---------------------------------------------------------------------------
+
 export function layout(
-  title: string,
-  content: string,
-  manifest: Manifest,
-  result: Result | null = null,
-  inlineSearch = false,
-  style: Style = "record",
-  staging = false,
-  revealed = true,
-  tableHref = "/table",
-  bare = false,
+  title: string, content: string, manifest: Manifest, result: Result | null = null,
+  inlineSearch = true, _style: Style = "record", _staging = false, _revealed = true,
+  _tableHref = "/table", _bare = false, _a?: string, _b?: string,
 ): string {
   const editable = JSON.stringify(WEB_EDITABLE_FIELDS);
-  const nav = [
-    ["Search", "/"],
-    ...(staging ? [["Table", "/table"]] : []),
-    ["Bulk search", "/bulk"],
-    [staging ? "Past lookups" : "History", "/history"],
-    ["Datasets", "/datasets"],
-    [staging ? "Help / About" : "Help", "/help"],
-  ]
-    .map(
-      ([label, href]) => {
-        const target = label === "Table" ? tableHref : href;
-        return `<a href="${attr(target)}"${label === "Table" ? ' data-staging-nav="table"' : ""}${label === title ? ' aria-current="page"' : ""}>${label}</a>`;
-      },
-    )
-    .join("");
   const resultAttrs = result
     ? `data-stay-count="${result.doc.totals.stays}" data-history-entry='${attr(JSON.stringify(result.historyEntry))}' data-overrides='${attr(JSON.stringify(result.overrides))}' data-facilities='${attr(JSON.stringify(facilityPath(result.doc)))}'`
-    : 'data-stay-count="0" data-overrides=\'{}\' data-facilities=\'[]\'';
+    : `data-stay-count="0" data-overrides='{}' data-facilities='[]'`;
+  const watermarkFirst = manifest.releases[0]?.watermark ?? "";
+
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="${style === "record" ? "light" : "dark"}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14161a">
   <title>${attr(title)} · Bronx</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
-<body data-base="" ${bare ? 'data-bare="1"' : ""} ${inlineSearch ? 'data-inline-search="1"' : ""} data-style="${attr(style)}" data-stage="${staging && !revealed ? "entry" : "work"}" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
-  <header class="topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">❄</span>
-      <span>ICE Detention Pathway</span>
-      <span class="version">v${attr(manifest.app_version)}</span>
-    </a>
-    <nav aria-label="Main">
-      ${nav}
-    </nav>
-  </header>
-
-  <main class="shell">
+<body data-base="" data-inline-search="${inlineSearch ? "1" : "0"}" data-style="dark" data-stage="work" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main class="main" id="main">
 ${content}
   </main>
-
-  <footer class="footer">
-    <p>Independent tool. Government data provided by ICE in response to a FOIA request, processed by the Deportation Data Project, and analyzed with ICE Detention Pathway.</p>
-    <p>Pathways are recorded history, not confirmed outcomes. Missing release dates do not mean a person is still detained. Verify consequential claims against primary records.</p>
-  </footer>
+  <footer class="app-footer"><p>Independent tool. Recorded history, not confirmed outcomes. Verify consequential claims against primary records. <span class="watermark">${escapeHtml(watermarkFirst)}</span></p></footer>
 </body>
 </html>`;
 }
 
-// Production keeps the two-column workbench.
-export function indexPage(options: IndexOptions): string {
-  const { manifest, result, status } = options;
-  const selected = options.enteredRelease || manifest.default_release;
-  const overrides = result ? result.overrides : {};
-  const content = `<section class="hero">
-  <h1>Reconstruct a recorded route through ICE custody.</h1>
-  <p class="tagline">“Get that fish a lawyer”</p>
-  <p class="lede">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Every recorded stay is shown separately, in book-in order.</p>
-</section>
-
-${notices(options)}
-
-<div class="workbench">
-  <aside class="query-rail">
-    <div class="rail-block">
-      <form id="search-form" method="post" action="/search" class="stack">
-        <input type="hidden" name="overrides" id="overrides-input" value='${attr(JSON.stringify(overrides))}'>
-        <input type="hidden" name="view" value="search">
-
-        <div class="field-row">
-          <div class="field grow">
-            <label for="identifier">Unique identifier</label>
-            <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
-                   placeholder="Paste an identifier…" value="${attr(enteredIdentifier(options))}">
-          </div>
-          <div class="field">
-            <label for="release">Release</label>
-            <select id="release" name="release">${releaseOptions(manifest.releases, selected)}</select>
-          </div>
-          <div class="field actions-inline">
-            <button type="submit" class="primary">Search</button>
-          </div>
-        </div>
-        <p class="hint">Press Return in the identifier box to search. <a href="/demo">Load the demo pathway</a>.</p>
-      </form>
-
-      <div class="toolbar">
-        <button type="button" id="manual-button" class="secondary">All manual entries…</button>
-        <button type="button" id="copy-button" class="secondary">Copy to Clipboard</button>
-        <button type="button" id="export-button" class="secondary">Export JSON…</button>
-        <button type="button" id="update-button" class="secondary">Check for Updates…</button>
-        <a class="secondary" href="/bulk">Bulk Search…</a>
-      </div>
-    </div>
-
-    <div class="rail-block">
-      <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
-    </div>
-
-    <div class="rail-block recent">
-      <div class="section-head">
-        <h2>Recent lookups</h2>
-        <a href="/history">View all…</a>
-      </div>
-      <table class="data-table" id="recent-table">
-        <thead><tr><th>Searched</th><th>Identifier</th><th>Stays</th><th>Rows</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p class="hint">Click a row to open that lookup. History stays in this browser.</p>
-    </div>
-  </aside>
-
-  <section class="result-sheet">
-    <div class="field">
-      <label for="result-text">Detention timeline (editable display)</label>
-      <textarea id="result-text" spellcheck="false" rows="14" aria-label="Detention timeline">${escapeHtml(result?.text ?? "")}</textarea>
-    </div>
-  </section>
-</div>
-
-${overlayForms(overrides)}`;
-  return layout("Search", content, manifest, result);
+function enteredIdentifierSafe(result: Result | null): string {
+  return result && result.identifier !== "UFAKE-0001" ? result.identifier : "";
 }
 
-// Staging opens from one bar; the ledger and navigation appear after lookup.
-export function lookupPage(options: IndexOptions): string {
+// ---------------------------------------------------------------------------
+// Person page: one Notion-style page per person.
+//   full pathway (byte-identical) -> then simple version (detention centers only)
+//   + per-person sidebar.
+// ---------------------------------------------------------------------------
+
+function simpleVersionItem(center: SimpleCenter, index: number): string {
+  const currently = center.currentlyThere ? ' data-currently-there="true"' : "";
+  return `<li class="center${center.currentlyThere ? " currently-there" : ""}"${currently} data-index="${index}">
+      <button type="button" class="center-button" data-center-name="${attr(center.name)}" data-center-currently="${center.currentlyThere ? "1" : "0"}"${center.code ? ` data-center-code="${attr(center.code)}"` : ""}>
+        <span class="num" aria-hidden="true">${index + 1}.</span>
+        <span class="center-name">${escapeHtml(center.name)}</span>
+        <span class="visually-hidden">${center.currentlyThere ? "(currently there; no book-out date recorded)" : ""}</span>
+      </button>
+    </li>`;
+}
+
+function simpleVersionListHtml(facilities: SimpleCenter[]): string {
+  if (!facilities.length) return "";
+  return facilities.map((c, i) => simpleVersionItem(c, i)).join("\n");
+}
+
+function personPage(options: IndexOptions, _staging: boolean, view: "search" | "table" = "search"): string {
   const { manifest, result, status, style } = options;
   const selected = options.enteredRelease || manifest.default_release;
   const entered = enteredIdentifier(options);
   const overrides = result ? result.overrides : {};
-  const tableHref = tableQueryHref(entered, selected, overrides);
-  const form = `<form id="search-form" method="post" action="/search" class="lookup-form">
+  const personId = entered || (result ? result.identifier : "");
+  const facilities = result ? facilityPath(result.doc) : [];
+  const hasResult = Boolean(result);
+
+  // ONE centered search bar. NOTHING else. Core: search unique id -> full path.
+  const searchForm = `<form id="search-form" method="post" action="/search" class="lookup-form" role="search">
     <input type="hidden" name="overrides" id="overrides-input" value='${attr(JSON.stringify(overrides))}'>
     <input type="hidden" name="view" value="search">
+    <input type="hidden" name="release" id="release" value="${attr(selected)}">
     <label class="visually-hidden" for="identifier">Unique identifier, stay ID, or stint ID</label>
     <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
-           placeholder="Identifier, stay ID, or stint ID…" value="${attr(entered)}">
+           placeholder="Unique identifier…" value="${attr(entered)}" autofocus>
     <button type="submit" class="primary">Search</button>
   </form>
-  <a class="help-badge" href="/help" aria-label="Help guide" title="Help guide">?</a>
-  <a class="home-button" href="/" aria-label="Home" title="Home"><img src="/ice-cube.png" alt="" width="28" height="28"></a>`;
-  const output = `<div class="output-block">
-    <div class="output-head">
-      <h2>Pathway</h2>
-    </div>
-    <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
-    <textarea id="result-text" spellcheck="false" rows="14" aria-label="Detention timeline">${escapeHtml(result?.text ?? "")}</textarea>
-  </div>`;
-  const content = `<section class="single-panel staging-layout bare">
-  <div class="intake">
-    ${form}
-  </div>
-  <aside class="simple-path-inline" id="simple-path-inline" aria-label="Simple path" hidden>
-    <button type="button" id="person-button" class="person-button">Person</button>
-    <ul id="simple-path-inline-list"></ul>
-    <p id="simple-path-inline-empty" hidden>No detention centers recorded.</p>
-  </aside>
-  <dialog class="center-panel" id="center-panel" aria-labelledby="center-panel-title">
-    <div class="simple-path-head">
-      <h2 id="center-panel-title">Detention center</h2>
-      <button type="button" id="center-panel-close" class="secondary">Close</button>
-    </div>
-    <dl id="center-panel-body"></dl>
-  </dialog>
-  <dialog class="center-panel person-panel" id="person-panel" aria-labelledby="person-panel-title">
-    <div class="simple-path-head">
-      <h2 id="person-panel-title">Person</h2>
-      <button type="button" id="person-panel-close" class="secondary">Close</button>
-    </div>
-    <dl id="person-panel-body"></dl>
-  </dialog>
-  ${output}
+  <button type="button" id="history-button" class="history-button" aria-haspopup="dialog">Past searches</button>`;
+
+  const content = `<section class="intake${hasResult ? " revealed" : ""}">
+  ${searchForm}
+  ${notices(options)}
 </section>
 
-${overlayForms(overrides, "search")}`;
-  return layout("Search", content, manifest, result, true, style, true, options.revealed !== false, tableHref, true);
+<dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title"${hasResult ? " open" : ""}>
+  <div class="dialog-head">
+    <h2 id="result-title" class="person-name">${escapeHtml(personId || "Pathway")}</h2>
+    <div class="dialog-actions">
+      <button type="button" id="copy-button" class="primary">Copy full path</button>
+      <button type="button" id="result-close" class="secondary" aria-label="Close">Close</button>
+    </div>
+  </div>
+  <p class="status" id="status-line" role="status" aria-live="polite">${escapeHtml(status)}</p>
+  <section class="full-pathway" id="full-pathway" aria-label="Full pathway">
+    <label class="visually-hidden" for="result-text">Full detention pathway</label>
+    <textarea id="result-text" spellcheck="false" rows="18" aria-label="Full detention pathway">${escapeHtml(result?.text ?? "")}</textarea>
+  </section>
+  <section class="simple-version" id="simple-version" aria-label="Simple detention path"${facilities.length ? "" : " hidden"}>
+    <ol class="simple-version-list" id="simple-version-list">${simpleVersionListHtml(facilities)}</ol>
+  </section>
+</dialog>
+
+${overlayForms(overrides, view)}
+
+<dialog id="history-dialog" class="history-dialog" aria-labelledby="history-dialog-title">
+  <div class="dialog-head">
+    <h2 id="history-dialog-title">Past searches</h2>
+    <button type="button" id="history-close" class="secondary" aria-label="Close">Close</button>
+  </div>
+  <p class="hint">Pick a unique identifier to reopen the exact view. Stored locally in this browser. <a href="/history">View all…</a></p>
+  <ul class="history-list" id="history-list"></ul>
+  <p class="hint" id="history-dialog-empty" hidden>No past searches yet.</p>
+</dialog>`;
+
+  return layout(personId || "Search", content, manifest, result, true, style, true, true, "/table", false);
 }
+
+// Search person page (was production workbench / staging one-bar; one shell now).
+export function indexPage(options: IndexOptions): string {
+  return personPage(options, false);
+}
+
+// Staging alias kept for index.ts; renders the same Notion shell.
+export function lookupPage(options: IndexOptions): string {
+  return personPage(options, true);
+}
+
+// ---------------------------------------------------------------------------
+// Table view (unchanged data semantics, Notion shell)
+// ---------------------------------------------------------------------------
 
 type TableArrest = {
   date_time: string | null;
@@ -541,21 +518,6 @@ export function tablePage(options: IndexOptions): string {
       <p class="lede">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Every recorded stay is shown separately, in book-in order.</p>
     </div>
   </div>`;
-  const form = `<form id="search-form" method="get" action="/table" class="lookup-form">
-    <input type="hidden" name="overrides" id="overrides-input" value='${attr(JSON.stringify(overrides))}'>
-    <input type="hidden" name="view" value="table">
-    <label class="visually-hidden" for="identifier">Unique identifier, stay ID, or stint ID</label>
-    <input id="identifier" name="q" type="text" maxlength="200" autocomplete="off" spellcheck="false"
-           placeholder="Paste an identifier…" value="${attr(entered)}">
-    <button type="submit" class="primary">Search</button>
-  </form>`;
-  const dataset = `<details class="dataset-picker">
-    <summary>Dataset</summary>
-    <div class="field">
-      <label for="release">Release</label>
-      <select id="release" name="release" form="search-form">${releaseOptions(manifest.releases, selected)}</select>
-    </div>
-  </details>`;
   const actions = `<div class="lookup-actions">
     <button type="button" id="copy-button" class="secondary">Copy to Clipboard</button>
     <button type="button" id="manual-button" class="secondary">All manual entries…</button>
@@ -567,14 +529,19 @@ export function tablePage(options: IndexOptions): string {
   const table = result
     ? `${staysTable(result.doc, overrides)}${looseArrestsTable(result.doc, overrides)}`
     : '<p class="table-empty">Paste an identifier and select Search.</p>';
-  const content = `<section class="single-panel table-panel staging-layout">
+  const content = `<section class="table-panel">
   ${head}
   <div class="notice-slot">${notices(options)}</div>
-  <div class="intake">
-    <p class="intake-label">Search</p>
-    ${form}
-    ${dataset}
-  </div>
+  <form id="table-search-form" method="get" action="/table" class="lookup-form" role="search">
+    <input type="hidden" name="overrides" value='${attr(JSON.stringify(overrides))}'>
+    <input type="hidden" name="view" value="table">
+    <label class="visually-hidden" for="table-release">Release</label>
+    <select id="table-release" name="release">${releaseOptions(manifest.releases, selected)}</select>
+    <label class="visually-hidden" for="table-identifier">Unique identifier, stay ID, or stint ID</label>
+    <input id="table-identifier" name="q" type="text" maxlength="200" autocomplete="off" spellcheck="false"
+           placeholder="Paste an identifier…" value="${attr(entered)}">
+    <button type="submit" class="primary">Search</button>
+  </form>
   <div class="table-block">
     <p class="status" id="status-line" role="status">${escapeHtml(status)}</p>
     <textarea id="result-text" hidden spellcheck="false">${escapeHtml(result?.text ?? "")}</textarea>
@@ -584,8 +551,12 @@ export function tablePage(options: IndexOptions): string {
 </section>
 
 ${overlayForms(overrides, "table")}`;
-  return layout("Table", content, manifest, result, false, style, true, true, tableHref);
+  return layout("Table", content, manifest, result, false, style, true, true, tableHref, false, entered, selected);
 }
+
+// ---------------------------------------------------------------------------
+// Bulk, history, help, datasets
+// ---------------------------------------------------------------------------
 
 export function bulkPage(
   manifest: Manifest,
@@ -619,10 +590,12 @@ export function bulkPage(
     </div>
   </div>
   <p class="status">Done: ${summary.found} found, ${summary.failed} failed of ${summary.total}.</p>
-  <table class="data-table" id="bulk-table">
-    <thead><tr><th>Status</th><th>Identifier</th><th>Label</th><th>Details</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
+  <div class="data-table-wrap">
+    <table class="data-table" id="bulk-table">
+      <thead><tr><th>Status</th><th>Identifier</th><th>Label</th><th>Details</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
   <div class="field detail-field">
     <label for="bulk-detail">Detail</label>
     <textarea id="bulk-detail" rows="12" readonly></textarea>
@@ -630,15 +603,17 @@ export function bulkPage(
   <div id="bulk-results-data" data-results='${attr(JSON.stringify(results))}' hidden></div>
 </section>`;
   }
-  const content = `<section class="hero compact">
-  <h1>Run a list of identifiers.</h1>
-  <p class="tagline">Bulk search</p>
-  <p class="lede">Load a JSON file or paste the list. Failed lookups are reported per row and never stop the batch.</p>
-</section>
+  const content = `<section class="panel bulk-panel">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h1>Run a list of identifiers.</h1>
+      <p class="tagline">Bulk search</p>
+      <p class="lede">Load a JSON file or paste the list. Failed lookups are reported per row and never stop the batch.</p>
+    </div>
+  </div>
 
-${alert}
+  ${alert}
 
-<section class="panel">
   <form method="post" action="/bulk" enctype="multipart/form-data" class="stack">
     <div class="field-row">
       <div class="field grow">
@@ -662,38 +637,53 @@ ${alert}
 }
 
 export function historyPage(manifest: Manifest, style: Style = "record", staging = false): string {
-  const content = `<section class="hero compact">
-  <h1>Every lookup in this browser.</h1>
-  <p class="tagline">History</p>
-  <p class="lede">Stored locally in your browser, never on the server. Click a row to search that identifier again.</p>
-</section>
-<section class="panel">
+  const content = `<section class="panel">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h1>Every lookup in this browser.</h1>
+      <p class="tagline">Past lookups</p>
+      <p class="lede">Stored locally in your browser, never on the server. Click a row to search that identifier again.</p>
+    </div>
+  </div>
   <div class="field">
     <label for="history-filter">Filter</label>
     <input id="history-filter" type="search" placeholder="Filter by identifier or label…" autocomplete="off">
   </div>
-  <table class="data-table" id="history-table">
-    <thead><tr><th>Searched</th><th>Identifier</th><th>Stays</th><th>Rows</th><th>Label</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <div class="lookup-actions history-actions">
+    <button type="button" id="export-csv" class="secondary">Export CSV</button>
+    <button type="button" id="clear-history" class="secondary">Clear history</button>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table" id="history-table">
+      <thead><tr><th>Searched</th><th>Identifier</th><th>Stays</th><th>Rows</th><th>Label</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
   <p class="hint" id="history-empty" hidden>No lookups yet.</p>
 </section>`;
-  return layout(staging ? "Past lookups" : "History", content, manifest, null, false, style, staging);
+  return layout("Past lookups", content, manifest, null, false, style, staging);
 }
 
 export function helpPage(manifest: Manifest, style: Style = "record", staging = false): string {
-  const content = `<section class="hero compact">
-  <h1>How to read a pathway.</h1>
-  <p class="tagline">Help</p>
-</section>
-<section class="panel prose">
+  const content = `<section class="panel prose">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h1>How to read a pathway.</h1>
+      <p class="tagline">Help / About</p>
+    </div>
+  </div>
+
   <h2>How to search</h2>
   <ol>
-    <li>Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code> into the box and select Search (or press Return).</li>
+    <li>Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code> into the search bar and select Search (or press Return).</li>
     <li>The lookup finds every detention and arrest record for that identifier, groups detentions into stays, and orders each stay by book-in time.</li>
-    <li>Use Copy to Clipboard for the text currently shown, or Export JSON for the recorded pathway as structured data.</li>
-    <li>Recent lookups stay in this browser; use View all… for the full, filterable list.</li>
+    <li>A popup shows the full pathway with all details first, then a simple version with just the detention centers in order. The Table view shows the same result as structured tables.</li>
+    <li>Use Copy for the text currently shown, or Export JSON for the recorded pathway as structured data.</li>
+    <li>Recent lookups stay in this browser; use Past lookups for the full, filterable list.</li>
   </ol>
+
+  <h2>Full pathway and simple version</h2>
+  <p>The full pathway is the complete detailed output, byte-identical to the desktop formatter: watermark line, then each stay, arrest, book-in/book-out, facility, provenance, and summary. Then a simple version lists just the detention centers in recorded order, numbered; a center with no book-out date is marked currently there.</p>
 
   <h2>What you cannot change here</h2>
   <p>Arrest location is deliberately not editable in the web app. A public visitor must not be able to print an invented address into a pathway. Other recorded fields can still be corrected with All manual entries…; each correction is tagged inline with the value it replaced, and Export JSON always contains source data only.</p>
@@ -713,31 +703,35 @@ export function helpPage(manifest: Manifest, style: Style = "record", staging = 
   <h2>Interpretation</h2>
   <p>This tool reconstructs recorded detention history, not a confirmed deportation outcome or a real-time location. Absence of a record is not evidence of absence in reality. The source data comes from ICE through FOIA requests, has known limitations, and may be revised. Treat pathways as investigative leads and verify consequential claims against primary records.</p>
 </section>`;
-  return layout(staging ? "Help / About" : "Help", content, manifest, null, false, style, staging);
+  return layout("Help / About", content, manifest, null, false, style, staging);
 }
 
 export function datasetsPage(manifest: Manifest, style: Style = "record"): string {
   const articles = manifest.releases.length
-    ? manifest.releases
+    ? `<div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Release</th><th>Watermark</th><th>Keys</th><th>Shards</th></tr></thead>
+      <tbody>${manifest.releases
         .map(
-          (r) =>
-            `<article class="dataset"><h2>${escapeHtml(r.label)}</h2><pre>${escapeHtml(r.watermark)}</pre><p class="hint">${r.identifiers.toLocaleString("en-US")} indexed keys · built ${escapeHtml(manifest.built_at)}</p></article>`,
+          (r) => `<tr><td>${escapeHtml(r.label)}</td><td><code>${escapeHtml(r.watermark)}</code></td><td>${r.identifiers.toLocaleString("en-US")}</td><td>${r.shards.toLocaleString("en-US")}</td></tr>`,
         )
-        .join("\n")
+        .join("\n")}</tbody>
+    </table></div>`
     : '<div class="alert">No datasets are installed. Build the index with website.offline.build_index and upload it to R2.</div>';
-  const content = `<section class="hero compact">
-  <h1>The data behind the lookups.</h1>
-  <p class="tagline">Datasets</p>
-  <p class="lede">Datasets are precomputed and served from Cloudflare R2. Visitors cannot replace them; every result carries the watermark of the release actually read.</p>
-</section>
-<section class="panel">
-${articles}
+  const content = `<section class="panel">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h1>The data behind the lookups.</h1>
+      <p class="tagline">Datasets</p>
+      <p class="lede">Datasets are precomputed and served from Cloudflare R2. Visitors cannot replace them; every result carries the watermark of the release actually read.</p>
+    </div>
+  </div>
+  ${articles}
   <p class="hint">Required source files: <code>arrests-latest.parquet</code>, <code>detention-stints-latest.parquet</code>, <code>facilities-latest.parquet</code>. Identifiers are re-salted by the publisher at each release, so an identifier from an older dataset will not resolve in a newer one.</p>
 </section>`;
   return layout("Datasets", content, manifest, null, false, style);
 }
 
-// Staging keeps the Datasets tab, with the refresh runbook visible.
+// Datasets + refresh runbook.
 export function datasetOpsPage(
   manifest: Manifest,
   updateMessage: string | null = null,
@@ -764,8 +758,10 @@ export function datasetOpsPage(
   const content = `<!-- impeccable-disable em-dash-overuse -->
 <section class="dataset-ops">
   <div class="panel-head">
-    <h1>Dataset status and refresh.</h1>
-    <p class="lede">The Worker reads one gzipped JSON shard from R2 per lookup; every result carries the watermark of the release actually read.</p>
+    <div class="panel-title">
+      <h1>Dataset status and refresh.</h1>
+      <p class="lede">The Worker reads one gzipped JSON shard from R2 per lookup; every result carries the watermark of the release actually read.</p>
+    </div>
   </div>
 
 ${notice}

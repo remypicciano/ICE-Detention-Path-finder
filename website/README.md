@@ -2,8 +2,9 @@
 
 Web edition of ICE Detention Pathway. It runs on **Cloudflare Workers Free + R2 Free**: no container, no paid plan, no always-on server, no public API.
 
-- Production: <https://bronx.remypicciano.me> — untouched two-column workbench.
-- Staging: <https://bronx-staging.remypicciano.me> — one centered bar that reveals a flat film ledger after lookup.
+- Production: <https://bronx.remypicciano.me>
+- Staging: <https://bronx-staging.remypicciano.me>
+- **Simplified dark-mode redesign**: one centered search bar; result opens in a popup with the simple detention path + full detailed output; table view preserved. Rendered pathway text stays byte-identical. See `DESIGN.md`.
 
 ## How it works
 
@@ -38,21 +39,20 @@ Run Python commands from the project root with `python -m website.offline.<modul
 
 ## Staging and production views
 
-Staging home opens on one centered bar on a near-black hairline grid. No header, navigation, Table tab, heading, release selector, pathway, or footer appears in that first view. The bar accepts a `unique_identifier`, `stay_ID`, or `stint_ID`; its placeholder names all three.
+One committed **simple dark-mode** direction for every environment and route; `?style=` values are accepted but inert; production and staging share the shell and differ only in data bucket.
 
-A lookup attaches the editable pathway box in the same instance (no new page) and reveals a vertical numbered **simple path** list of detention centers on the left, in recorded order; nothing else on the page. `?` help sits top-right and an ice-cube home button top-left. Nothing is remembered across visits: a bare `/` always starts at the single bar, and a return link with `?q=` or a server-rendered result opens in the revealed state.
+**Simple dark.** `#0b0e10` ground, `#111619` panel, `#dbe3e4` ink, `#98a4a7` muted, `#2a3235` rules, `#7be7ef` accent, red `#ff6b6b` currently-there. Minimal chrome. No sidebar.
 
-There is one staging direction: flat film ledger. Grey and near-black carry the field; cyan marks focus only. No style switcher, no bezel or glow, no cards, no rounded surfaces. Legacy `?style=` values and retired aliases resolve to the same direction; the parameter is no longer written into links or forms. Production ignores it and keeps the original Record workbench.
+**Single search bar.** Home is one centered bar (`unique_identifier` / `stay_ID` / `stint_ID` + Search). 
 
-Manual entries, copy, export, update check, demo, and bulk search remain available after reveal. `location` and `landmark` stay out of the manual-entry form.
+**Popup.** On lookup a `<dialog>` popup opens:
 
-Staging lookup is in place. `POST /api/lookup` returns the rendered pathway as JSON; the page updates status, pathway, history, and form state without reloading. Repeated queries reuse a browser session cache keyed by dataset build, release, identifier, and manual overrides. The Worker keeps recently read shards warm for five minutes. Production keeps full-page search.
+- **Full path with all details**: byte-identical `formatPathway()` output in `#result-text` (editable; Copy + source-only Export read it; watermark + `edited-manual=…` + `[MANUAL_EDIT original=…]` preserved).
+- **then Simple detention path** (`#simple-version`): vertical numbered list, **just the detention centers in order**, `facility` name only (no `:CODE`, no other fields); a center with no book-out date (currently there) is red; clickable for recorded center detail. (Not "data centers".)
 
-The staging-only `GET /table?q=…` route renders one section per stay: arrest, entry, release, and summary facts followed by a row per stint with stint ID, book-in, facility, and book-out. Edited fields keep their `[MANUAL_EDIT original=…]` tag; a missing book-out is `UNKNOWN`, not a claim of current detention. The Table tab is a normal server-rendered page; it does not replace or recache the in-place Search result.
+**Table view preserved.** `/table` renders stays/stints tables; `UNKNOWN`, `[MANUAL_EDIT original=…]`, `FOCUS`, arrests-without-stay kept. 
 
-Search results are copied to the clipboard automatically; **Copy** also sits in the output head and the action row. Favicon comes from the desktop app's existing ice-cube icon.
-
-`GET /datasets` shows the release table on production and the status plus rebuild runbook on staging. Retired staging prototype paths (`/guided`, `/workbench`, `/dataset`) redirect to the one-panel search or `/datasets`.
+Otherwise preserved: in-place `POST /api/lookup`, session cache, manual entries, copy, source-only JSON export, update check, demo `UFAKE-0001`, bulk search + temporary exports, browser-local history (`bronx.history.v1`), Datasets + runbook, Help, watermarks, focus stay, `UNKNOWN`/`NO ARREST…`/`NO DETENTION…`/`DISCREPANCY` semantics byte-identical.
 
 ## One-time Cloudflare setup
 
