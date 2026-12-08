@@ -409,14 +409,7 @@ assets/                        App icon, Windows icon, and the screenshot
 docs/                          Architecture and output-format documentation
 AUDIT.md                       Known bugs and data issues, severity-ranked
 test_*.py                      Automated tests
-```
-
-## About the author
-
-Created by [Rémy Picciano](https://github.com/remypicciano). ICE Detention
-Pathway reflects his interest in turning complex public data into approachable,
-practical tools through transparent workflows, careful handling of uncertainty,
-and software that non-specialists can run locally.
+``
 
 ## Contact
 
