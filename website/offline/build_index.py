@@ -193,27 +193,46 @@ def _merged(
     a = next(arrests, None)
     b = next(stints, None)
     while a is not None or b is not None:
-        if b is None or (a is not None and a[0] < b[0]):
+        if b is None:
             identifier, row, field = a
             yield identifier, [row], [], field
             a = next(arrests, None)
-        elif a is None or b[0] < a[0]:
-            identifier, row = b
-            yield identifier, [], [row], ""
+            continue
+        if a is None:
+            identifier = b[0]
+            stint_rows = [b[1]]
             b = next(stints, None)
-        else:
-            identifier = a[0]
-            field = a[2]
-            arrest_rows, stint_rows = [a[1]], [b[1]]
-            a = next(arrests, None)
-            b = next(stints, None)
-            while a is not None and a[0] == identifier:
-                arrest_rows.append(a[1])
-                a = next(arrests, None)
             while b is not None and b[0] == identifier:
                 stint_rows.append(b[1])
                 b = next(stints, None)
-            yield identifier, arrest_rows, stint_rows, field
+            yield identifier, [], stint_rows, ""
+            continue
+        if a[0] < b[0]:
+            identifier, row, field = a
+            yield identifier, [row], [], field
+            a = next(arrests, None)
+            continue
+        if b[0] < a[0]:
+            identifier = b[0]
+            stint_rows = [b[1]]
+            b = next(stints, None)
+            while b is not None and b[0] == identifier:
+                stint_rows.append(b[1])
+                b = next(stints, None)
+            yield identifier, [], stint_rows, ""
+            continue
+        identifier = a[0]
+        field = a[2]
+        arrest_rows, stint_rows = [a[1]], [b[1]]
+        a = next(arrests, None)
+        b = next(stints, None)
+        while a is not None and a[0] == identifier:
+            arrest_rows.append(a[1])
+            a = next(arrests, None)
+        while b is not None and b[0] == identifier:
+            stint_rows.append(b[1])
+            b = next(stints, None)
+        yield identifier, arrest_rows, stint_rows, field
 
 
 def _augment(doc: dict[str, Any], pathway: Pathway, landmark_field: str) -> dict[str, Any]:
