@@ -7,6 +7,7 @@ import { facilityPath, parseOverrides } from "./format";
 import {
   aboutPage,
   bulkPage,
+  explainPage,
   datasetOpsPage,
   datasetsPage,
   helpPage,
@@ -362,6 +363,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "GET" && path === "/history") return html(historyPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/about") return html(aboutPage(manifestValue, style, single));
+  if (request.method === "GET" && path === "/explain") {
+    return html(explainPage(manifestValue, style, single, manifestValue.default_release));
+  }
   if (request.method === "GET" && path === "/help") return html(helpPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/datasets") {
     return html(

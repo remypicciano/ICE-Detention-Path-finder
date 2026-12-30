@@ -262,7 +262,7 @@ function simpleVersionListHtml(facilities: SimpleCenter[]): string {
   return facilities.map((c, i) => simpleVersionItem(c, i)).join("\n");
 }
 
-function homeHero(): string {
+function explainHero(): string {
   return `<header class="home-nav">
   <a class="home-brand" href="/"><span class="home-mark" aria-hidden="true"></span>ICE Detention Pathway</a>
   <nav class="home-nav-links" aria-label="Project">
@@ -281,6 +281,15 @@ function homeHero(): string {
     <a class="secondary hero-cta" href="/about">Read the case study</a>
   </div>
   <p class="hero-note">Fabricated example. One click, no identifier needed.</p>
+</section>
+<section class="mission" aria-label="Mission statement">
+  <h2>Why this exists</h2>
+  <p class="mission-lede">ICE publishes detention records as linked tables. Each row is accurate, but the story is hard to read. A careless join chains separate detentions into one fake path. People deserve the recorded order, with gaps and unknowns shown.</p>
+  <div class="mission-grid">
+    <div><h3>Why it is being done</h3><p>Someone released and detained again months later should not read as one unbroken stay. The tool exists to stop that error and to show what the record actually says.</p></div>
+    <div><h3>Who it is built for</h3><p>Families trying to understand a custody record, immigration lawyers and paralegals, reporters and researchers, and anyone building on public ICE data.</p></div>
+    <div><h3>How it helps others</h3><p>One identifier becomes a readable timeline in seconds. Every stay stays separate, missing dates print as UNKNOWN, and every value traces to its source row. No account and no fee.</p></div>
+  </div>
 </section>
 <section class="home-sample" aria-label="What the output looks like">
   <div class="sample-card">
@@ -311,6 +320,29 @@ function homeHero(): string {
   <p class="home-search-label">Or look up a real identifier</p>`;
 }
 
+export function explainPage(
+  manifest: Manifest,
+  style: Style = "record",
+  staging = false,
+  defaultRelease = "",
+): string {
+  const content = `<section class="intake home">
+  ${explainHero()}
+  <form id="search-form" method="post" action="/search" class="lookup-form" role="search">
+    <input type="hidden" name="overrides" id="overrides-input" value="{{}}">
+    <input type="hidden" name="view" value="search">
+    <input type="hidden" name="release" id="release" value="${attr(defaultRelease)}">
+    <label class="visually-hidden" for="identifier">Unique identifier, stay ID, or stint ID</label>
+    <input id="identifier" name="identifier" type="text" maxlength="200" autocomplete="off" spellcheck="false"
+           placeholder="Unique identifier…">
+    <button type="submit" class="primary">Search</button>
+  </form>
+  <p class="intake-hint">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Records come from public FOIA releases.</p>
+  <p class="intake-hint"><a href="/">Go to the search page</a> · <a href="/about">About this project</a> · <a href="/help">How to read a pathway</a></p>
+</section>`;
+  return layout("Why this exists", content, manifest, null, false, style, staging);
+}
+
 function personPage(options: IndexOptions, _staging: boolean, view: "search" | "table" = "search"): string {
   const { manifest, result, status, style } = options;
   const selected = options.enteredRelease || manifest.default_release;
@@ -332,12 +364,9 @@ function personPage(options: IndexOptions, _staging: boolean, view: "search" | "
   </form>
   <button type="button" id="history-button" class="history-button" aria-haspopup="dialog">Past searches</button>`;
 
-  const isHome = !hasResult && view === "search";
-  const content = `<section class="intake${hasResult ? " revealed" : ""}${isHome ? " home" : ""}">
-  ${isHome ? homeHero() : ""}
+  const content = `<section class="intake${hasResult ? " revealed" : ""}">
   ${searchForm}
   ${notices(options)}
-  ${isHome ? `<p class="intake-hint">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Records come from public FOIA releases.</p>` : ""}
 </section>
 
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title"${hasResult ? " open" : ""}>
