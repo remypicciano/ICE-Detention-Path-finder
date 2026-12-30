@@ -54,9 +54,17 @@
   function renderCounter(stats) {
     if (!stats) return;
     const lines = Number(stats.lines || 0);
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     $$('[data-line-counter]').forEach((el) => {
       const v = el.querySelector('.js-line-counter-value');
-      if (v) v.textContent = lines.toLocaleString();
+      const text = lines.toLocaleString();
+      const prev = el.dataset.shown;
+      if (!el.hidden && prev && prev !== String(lines) && !reduced) {
+        el.classList.remove('is-flipping'); void el.offsetWidth; el.classList.add('is-flipping');
+        window.setTimeout(() => { if (v) v.textContent = text; }, 190);
+        window.setTimeout(() => el.classList.remove('is-flipping'), 430);
+      } else if (v) v.textContent = text;
+      el.dataset.shown = String(lines);
       el.hidden = false;
     });
   }
