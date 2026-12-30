@@ -227,7 +227,7 @@ export function layout(
 </head>
 <body data-base="" data-inline-search="${inlineSearch ? "1" : "0"}" data-style="dark" data-stage="work" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="line-counter" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="js-line-counter-value">0</span> lines pulled</div>
+  <div class="line-counter" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="line-counter-label">Lines pulled</span><span class="line-counter-value js-line-counter-value">0</span></div>
   <main class="main" id="main">
 ${content}
   </main>
@@ -316,6 +316,10 @@ function explainHero(): string {
     <li><strong>Byte-identical</strong> output in the desktop app and the web app</li>
   </ul>
 </section>
+<section class="built-with" aria-label="How this was built">
+  <h2>Built with free tools only</h2>
+  <p>Public <a href="https://deportationdata.org/data/processed/ice.html">FOIA data from the Deportation Data Project</a>, <a href="https://github.com/remypicciano/ICE-Detention-Path-finder">open-source code</a>, and <a href="https://workers.cloudflare.com/">Cloudflare's free tier</a>. No paid services and no accounts.</p>
+</section>
 <section class="home-search">
   <p class="home-search-label">Or look up a real identifier</p>`;
 }
@@ -372,7 +376,7 @@ function personPage(options: IndexOptions, _staging: boolean, view: "search" | "
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title"${hasResult ? " open" : ""}>
   <div class="dialog-head">
     <h2 id="result-title" class="person-name">${escapeHtml(personId || "Pathway")}</h2>
-    <div class="line-counter line-counter-inline" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="js-line-counter-value">0</span> lines pulled</div>
+    <div class="line-counter line-counter-inline" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="line-counter-label">Lines pulled</span><span class="line-counter-value js-line-counter-value">0</span></div>
     <div class="dialog-actions">
       <button type="button" id="copy-button" class="primary">Copy full path</button>
       <button type="button" id="result-close" class="secondary" aria-label="Close">Close</button>
