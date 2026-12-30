@@ -262,6 +262,55 @@ function simpleVersionListHtml(facilities: SimpleCenter[]): string {
   return facilities.map((c, i) => simpleVersionItem(c, i)).join("\n");
 }
 
+function homeHero(): string {
+  return `<header class="home-nav">
+  <a class="home-brand" href="/"><span class="home-mark" aria-hidden="true"></span>ICE Detention Pathway</a>
+  <nav class="home-nav-links" aria-label="Project">
+    <a href="/about">About the project</a>
+    <a href="/help">How to read a pathway</a>
+    <a href="/datasets">Datasets</a>
+    <a href="https://github.com/remypicciano/ICE-Detention-Path-finder">GitHub</a>
+  </nav>
+</header>
+<section class="hero">
+  <p class="eyebrow">Public ICE records → one readable path</p>
+  <h1>Every recorded detention, in the right order.</h1>
+  <p class="hero-lede">Give it one identifier. It finds every arrest and detention record, groups them into stays, and keeps separate stays apart, so 73 days never reads as 16 months.</p>
+  <div class="hero-actions">
+    <a class="primary hero-cta" href="/demo">See a worked example →</a>
+    <a class="secondary hero-cta" href="/about">Read the case study</a>
+  </div>
+  <p class="hero-note">Fabricated example. One click, no identifier needed.</p>
+</section>
+<section class="home-sample" aria-label="What the output looks like">
+  <div class="sample-card">
+    <div class="sample-head"><span class="sample-id">UFAKE-0001</span><span class="sample-tag">Fabricated example</span></div>
+    <ol class="sample-stays">
+      <li>
+        <span class="sample-stay-label">Stay 1 of 2</span>
+        <span class="sample-path">NO ARREST RECORD → Montgomery Processing Center</span>
+        <span class="sample-meta">Book-in 2024-09-16 · Book-out 2024-11-29</span>
+      </li>
+      <li class="sample-gap">Released (Paroled) · not in ICE custody for 396 days</li>
+      <li>
+        <span class="sample-stay-label">Stay 2 of 2</span>
+        <span class="sample-path">Arrest in New York → NYC Hold Room → MDC Brooklyn</span>
+        <span class="sample-meta">Book-out UNKNOWN · currently held (?)</span>
+      </li>
+    </ol>
+    <p class="sample-foot">Two stays stay separate. Missing dates print as UNKNOWN, not as a guess.</p>
+  </div>
+  <ul class="home-facts">
+    <li><strong>10.6M</strong> indexed keys across 2 public releases</li>
+    <li><strong>104</strong> automated tests, lint, and type checks in CI</li>
+    <li><strong>$0</strong> server cost: Cloudflare Workers Free and R2 Free</li>
+    <li><strong>Byte-identical</strong> output in the desktop app and the web app</li>
+  </ul>
+</section>
+<section class="home-search">
+  <p class="home-search-label">Or look up a real identifier</p>`;
+}
+
 function personPage(options: IndexOptions, _staging: boolean, view: "search" | "table" = "search"): string {
   const { manifest, result, status, style } = options;
   const selected = options.enteredRelease || manifest.default_release;
@@ -283,9 +332,12 @@ function personPage(options: IndexOptions, _staging: boolean, view: "search" | "
   </form>
   <button type="button" id="history-button" class="history-button" aria-haspopup="dialog">Past searches</button>`;
 
-  const content = `<section class="intake${hasResult ? " revealed" : ""}">
+  const isHome = !hasResult && view === "search";
+  const content = `<section class="intake${hasResult ? " revealed" : ""}${isHome ? " home" : ""}">
+  ${isHome ? homeHero() : ""}
   ${searchForm}
   ${notices(options)}
+  ${isHome ? `<p class="intake-hint">Paste a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. Records come from public FOIA releases.</p>` : ""}
 </section>
 
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title"${hasResult ? " open" : ""}>
