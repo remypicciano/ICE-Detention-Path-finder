@@ -77,17 +77,6 @@ DATASET`) instead of hiding it. When the source stops publishing a field, it
   - Runs **100% offline** during lookups. The only network use is the optional
     dataset download and the **Check for Updates…** button.
 
-## Demo video
-
-A 31-second walkthrough of the live web app: search the demo identifier, read the
-pathway popup, inspect a detention center, and open the table view.
-
-[![Watch the demo](assets/app-screenshot.png)](assets/demo.mp4)
-
-**[▶ Watch the demo video (MP4, 2 MB)](assets/demo.mp4)**
-
-Or try it live: <https://bronx.remypicciano.me/?q=UFAKE-0001>
-
 ## Screenshot
 
 The desktop app opens with a fabricated two-stay pathway already rendered, so
