@@ -227,10 +227,11 @@ export function layout(
 </head>
 <body data-base="" data-inline-search="${inlineSearch ? "1" : "0"}" data-style="dark" data-stage="work" data-index-build="${attr(manifest.built_at)}" data-editable-fields='${attr(editable)}' ${resultAttrs}>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="line-counter" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="js-line-counter-value">0</span> lines pulled</div>
   <main class="main" id="main">
 ${content}
   </main>
-  <footer class="app-footer"><p>Independent tool. Recorded history, not confirmed outcomes. Verify consequential claims against primary records. <span class="watermark">${escapeHtml(watermarkFirst)}</span></p></footer>
+  <footer class="app-footer"><p>Independent tool. Recorded history, not confirmed outcomes. Verify consequential claims against primary records. <span class="watermark">${escapeHtml(watermarkFirst)}</span></p><p class="footer-links"><a href="/about">About this project</a> · <a href="/help">Help</a> · <a href="/datasets">Datasets</a> · <a href="/bulk">Bulk search</a></p></footer>
 </body>
 </html>`;
 }
@@ -290,6 +291,7 @@ function personPage(options: IndexOptions, _staging: boolean, view: "search" | "
 <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title"${hasResult ? " open" : ""}>
   <div class="dialog-head">
     <h2 id="result-title" class="person-name">${escapeHtml(personId || "Pathway")}</h2>
+    <div class="line-counter line-counter-inline" data-line-counter title="Detention rows returned by lookups on this site" hidden><span class="js-line-counter-value">0</span> lines pulled</div>
     <div class="dialog-actions">
       <button type="button" id="copy-button" class="primary">Copy full path</button>
       <button type="button" id="result-close" class="secondary" aria-label="Close">Close</button>
@@ -704,6 +706,51 @@ export function helpPage(manifest: Manifest, style: Style = "record", staging = 
   <p>This tool reconstructs recorded detention history, not a confirmed deportation outcome or a real-time location. Absence of a record is not evidence of absence in reality. The source data comes from ICE through FOIA requests, has known limitations, and may be revised. Treat pathways as investigative leads and verify consequential claims against primary records.</p>
 </section>`;
   return layout("Help / About", content, manifest, null, false, style, staging);
+}
+
+export function aboutPage(manifest: Manifest, style: Style = "record", staging = false): string {
+  const content = `<section class="panel prose">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h1>Reconstruct a recorded route through ICE custody.</h1>
+      <p class="tagline">About this project</p>
+    </div>
+  </div>
+
+  <h2>The problem</h2>
+  <p>The Deportation Data Project publishes ICE detention records as linked Parquet tables: arrests, detention stints, facilities, stays. Each row is accurate. Read together, they are hard for a person to follow, especially when someone was detained more than once.</p>
+  <p>A naive script chains every stint for an identifier with an arrow and calls it one continuous path. That can show 16 months of unbroken custody where the truth is 73 days, a release, and a second detention 13 months later. This tool exists to prevent exactly that error.</p>
+
+  <h2>What it does</h2>
+  <p>Give it a <code>unique_identifier</code>, <code>stay_ID</code>, or <code>stint_ID</code>. It finds every recorded stay, pairs each with the arrest that opened it, orders the detention stints inside each stay by book-in time, and resolves facility codes to canonical names.</p>
+  <p>Separate stays are never chained into one pathway. When the tool is unsure, it prints the uncertainty (<code>UNKNOWN</code>, <code>DISCREPANCY</code>, <code>NO ARREST RECORD IN THIS DATASET</code>) instead of guessing. When the source stops publishing a field, it names the omission rather than printing a blank that reads as unknown.</p>
+
+  <h2>See it work</h2>
+  <p>Try the fabricated demo identifier <a href="/?q=UFAKE-0001"><code>UFAKE-0001</code></a> on the <a href="/">home page</a>. The popup shows the full pathway, a simple numbered list of detention centers, and a structured <a href="/table?q=UFAKE-0001">table view</a>.</p>
+
+  <h2>How it is built</h2>
+  <ul>
+    <li><strong>Engine:</strong> Python and DuckDB. The lookup reads the national Parquet files in place and never modifies them.</li>
+    <li><strong>Desktop and terminal:</strong> Tk desktop app, command line tool, JSON export, bulk search, and source-row provenance receipts.</li>
+    <li><strong>Web app:</strong> an offline build turns two releases into 10,586,760 indexed keys in 8,192 gzipped shards (~1 GB) on Cloudflare R2. A free Cloudflare Worker reads one shard per search and renders the same text as the desktop app with a byte-identical TypeScript formatter port.</li>
+    <li><strong>No always-on server:</strong> Workers Free and R2 Free only. No container, no public API, no paid plan.</li>
+  </ul>
+
+  <h2>Proof</h2>
+  <ul>
+    <li>104 automated tests, plus lint and type checks in CI.</li>
+    <li>National bulk verification checks C1–C10 invariants across the whole release.</li>
+    <li>Every printed value traces to its source spreadsheet, sheet, and row with SHA-256 file hashes.</li>
+    <li>The web formatter matched the Python formatter byte-for-byte on 400 real pathway documents.</li>
+    <li>The live counter in the top left tracks detention lines returned across all lookups. It stores totals only, never identifiers.</li>
+  </ul>
+
+  <h2>Data and ethics</h2>
+  <p>The source data comes from ICE through Freedom of Information Act requests, processed by the Deportation Data Project. It contains known limitations and may be revised. This tool reconstructs recorded detention history, not a confirmed deportation outcome or a real-time location. Absence of a record is not evidence of absence in reality.</p>
+  <p>Treat pathways as investigative leads, verify consequential claims against primary records, and handle even anonymized data responsibly. This project is independent and is not affiliated with the Deportation Data Project or with ICE.</p>
+  <p><a href="https://github.com/remypicciano/ICE-Detention-Path-finder">Source code on GitHub</a> · <a href="/help">How to read a pathway</a> · <a href="/datasets">Dataset status</a></p>
+</section>`;
+  return layout("About", content, manifest, null, false, style, staging);
 }
 
 export function datasetsPage(manifest: Manifest, style: Style = "record"): string {

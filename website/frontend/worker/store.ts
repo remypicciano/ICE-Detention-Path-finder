@@ -21,11 +21,17 @@ export type AliasDoc = { _alias: string; _focus: string };
 export type Shard = { v: number; entries: Record<string, IndexedDoc | AliasDoc> };
 export type ShardCache = Map<string, Shard | null>;
 
+export type Stats = { lookups: number; lines: number };
+
 const MAX_IDENTIFIER = 200;
 const CACHE_MS = 5 * 60 * 1000;
+const STATS_CACHE_MS = 15 * 1000;
+// Opening count for the public counter (estimated lookups before launch).
+const STATS_BASELINE = 361;
 const SHARD_CACHE_MS = 5 * 60 * 1000;
 const SHARD_CACHE_LIMIT = 512;
 let manifestCache: { value: Manifest; at: number } | undefined;
+let statsCache: { value: Stats; at: number } | undefined;
 const shardCache = new Map<string, { value: Shard | null; at: number }>();
 
 export function clean(value: unknown): string {
@@ -42,6 +48,61 @@ export function withoutRenderFields<T>(value: T): T {
     return copy as T;
   }
   return value;
+}
+
+function toStats(value: Partial<Stats> | null): Stats {
+  const lookups = Number(value?.lookups);
+  const lines = Number(value?.lines);
+  return {
+    lookups: Number.isFinite(lookups) && lookups > 0 ? lookups : 0,
+    lines: Number.isFinite(lines) && lines > 0 ? lines : 0,
+  };
+}
+
+async function loadStats(env: Env): Promise<Stats> {
+  const object = await env.DATA.get("stats.json");
+  if (!object) return { lookups: STATS_BASELINE, lines: STATS_BASELINE };
+  try {
+    const stored = toStats(JSON.parse(await object.text()) as Partial<Stats>);
+    return {
+      lookups: Math.max(stored.lookups, STATS_BASELINE),
+      lines: Math.max(stored.lines, STATS_BASELINE),
+    };
+  } catch {
+    return { lookups: STATS_BASELINE, lines: STATS_BASELINE };
+  }
+}
+
+// Aggregate proof-of-work counter: total lookups served and detention rows
+// returned. Stored in R2 (stats.json), no identifiers or per-visitor data.
+export async function readStats(env: Env): Promise<Stats> {
+  if (statsCache && Date.now() - statsCache.at < STATS_CACHE_MS) return statsCache.value;
+  try {
+    const value = await loadStats(env);
+    statsCache = { value, at: Date.now() };
+    return value;
+  } catch (error) {
+    console.error("bronx stats read failed", error);
+    return statsCache?.value ?? { lookups: 0, lines: 0 };
+  }
+}
+
+export async function recordLookup(env: Env, lines: number, count = 1): Promise<Stats> {
+  try {
+    const current = await loadStats(env);
+    const next: Stats = {
+      lookups: current.lookups + Math.max(0, count),
+      lines: current.lines + Math.max(0, lines),
+    };
+    await env.DATA.put("stats.json", JSON.stringify(next), {
+      httpMetadata: { contentType: "application/json" },
+    });
+    statsCache = { value: next, at: Date.now() };
+    return next;
+  } catch (error) {
+    console.error("bronx stats write failed", error);
+    return readStats(env);
+  }
 }
 
 export async function readObject<T>(env: Env, key: string): Promise<T | null> {
