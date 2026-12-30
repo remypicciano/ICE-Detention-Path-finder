@@ -5,6 +5,7 @@
 
 import { facilityPath, parseOverrides } from "./format";
 import {
+  aboutPage,
   bulkPage,
   datasetOpsPage,
   datasetsPage,
@@ -25,11 +26,14 @@ import {
   manifest,
   newShardCache,
   readObject,
+  readStats,
+  recordLookup,
   releaseWatermark,
   resultFor,
   withoutRenderFields,
   type Env,
   type IndexedDoc,
+  type Stats,
 } from "./store";
 
 const MAX_BULK = 200;
@@ -74,6 +78,24 @@ function rateLimit(request: Request, kind: "search" | "bulk", limit: number): bo
   hits.set(key, recent);
   if (hits.size > 10_000) hits.clear();
   return true;
+}
+
+function isDemoIdentifier(value: string): boolean {
+  const v = value.trim().toLowerCase();
+  return v === "demo" || v === "ufake-0001";
+}
+
+async function demoResult(env: Env): Promise<Result | null> {
+  const demo = await readObject<{ doc: IndexedDoc; text: string; status: string }>(env, "demo.json");
+  if (!demo) return null;
+  return {
+    doc: demo.doc,
+    overrides: {},
+    text: demo.text,
+    status: demo.status,
+    identifier: demo.doc.identifier,
+    historyEntry: makeHistoryEntry(demo.doc),
+  };
 }
 
 function isStaging(url: URL): boolean {
@@ -174,7 +196,7 @@ async function updateMessage(current: string): Promise<string> {
 }
 
 type LookupOutcome =
-  | { ok: true; result: Result; releaseKey: string; identifier: string }
+  | { ok: true; result: Result; releaseKey: string; identifier: string; stats: Stats }
   | { ok: false; error: string; status: number };
 
 async function lookupFromForm(
@@ -182,6 +204,7 @@ async function lookupFromForm(
   env: Env,
   manifestValue: Manifest,
   form: FormData,
+  count = true,
 ): Promise<LookupOutcome> {
   if (!rateLimit(request, "search", 60)) {
     return { ok: false, error: "Too many requests. Please wait a moment.", status: 429 };
@@ -192,7 +215,10 @@ async function lookupFromForm(
   const found = await lookup(env, releaseKey, identifier, overrides, newShardCache());
   if ("error" in found) return { ok: false, error: found.error, status: 200 };
   const result = resultFor(found.doc, overrides, releaseWatermark(manifestValue, releaseKey));
-  return { ok: true, result, releaseKey, identifier };
+  const stats = count
+    ? await recordLookup(env, found.doc.totals.detention_rows)
+    : await readStats(env);
+  return { ok: true, result, releaseKey, identifier, stats };
 }
 
 async function handle(request: Request, env: Env): Promise<Response> {
@@ -260,6 +286,22 @@ async function handle(request: Request, env: Env): Promise<Response> {
         }),
       );
     }
+    if (isDemoIdentifier(query)) {
+      const demo = await demoResult(env);
+      if (!demo) return text("Demo data is not installed.", 404);
+      return html(
+        tablePage({
+          manifest: manifestValue,
+          result: demo,
+          status: demo.status,
+          error: null,
+          updateMessage: null,
+          enteredIdentifier: "",
+          enteredRelease: releaseKey,
+          style,
+        }),
+      );
+    }
     const form = new FormData();
     form.set("identifier", query);
     form.set("release", releaseKey);
@@ -302,16 +344,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (request.method === "GET" && path === "/demo") {
-    const demo = await readObject<{ doc: IndexedDoc; text: string; status: string }>(env, "demo.json");
-    if (!demo) return text("Demo data is not installed.", 404);
-    const result: Result = {
-      doc: demo.doc,
-      overrides: {},
-      text: demo.text,
-      status: demo.status,
-      identifier: demo.doc.identifier,
-      historyEntry: makeHistoryEntry(demo.doc),
-    };
+    const result = await demoResult(env);
+    if (!result) return text("Demo data is not installed.", 404);
     return html(
       renderIndex({
         manifest: manifestValue,
@@ -327,6 +361,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (request.method === "GET" && path === "/history") return html(historyPage(manifestValue, style, single));
+  if (request.method === "GET" && path === "/about") return html(aboutPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/help") return html(helpPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/datasets") {
     return html(
@@ -337,6 +372,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
   if (request.method === "GET" && path === "/bulk") {
     return html(bulkPage(manifestValue, null, null, null, null, style, single));
+  }
+
+  if (request.method === "GET" && path === "/api/stats") {
+    return json(await readStats(env));
   }
 
   if (request.method === "POST" && path === "/api/lookup") {
@@ -356,21 +395,21 @@ async function handle(request: Request, env: Env): Promise<Response> {
       form = await request.formData();
     }
     const entered = String(form.get("identifier") ?? "").trim();
-    if (entered.toLowerCase() === "demo") {
-      const demo = await readObject<{ doc: IndexedDoc; text: string; status: string }>(env, "demo.json");
+    if (isDemoIdentifier(entered)) {
+      const demo = await demoResult(env);
       if (!demo) return json({ error: "Demo data is not installed." }, 404);
-      const releaseKey = manifestValue.default_release;
       return json({
         ok: true,
         identifier: demo.doc.identifier,
-        release: releaseKey,
+        release: manifestValue.default_release,
         text: demo.text,
-        status: "",
+        status: demo.status,
         stays: demo.doc.totals.stays,
         rows: demo.doc.totals.detention_rows,
         overrides: {},
-        historyEntry: makeHistoryEntry(demo.doc),
+        historyEntry: demo.historyEntry,
         facilities: facilityPath(demo.doc),
+        stats: await readStats(env),
       });
     }
     const outcome = await lookupFromForm(request, env, manifestValue, form);
@@ -387,6 +426,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       overrides: result.overrides,
       historyEntry: result.historyEntry,
       facilities: facilityPath(result.doc),
+      stats: outcome.stats,
     });
   }
 
@@ -394,7 +434,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const form = await request.formData();
     const formStyle = styleFor(form.get("style"));
     const view = clean(form.get("view"));
-    const outcome = await lookupFromForm(request, env, manifestValue, form);
+    const outcome = await lookupFromForm(request, env, manifestValue, form, path === "/search");
     if (!outcome.ok) {
       return html(
         renderForView(
@@ -533,6 +573,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
       httpMetadata: { contentType: "application/json" },
     });
     const foundCount = results.filter((r) => r.status === "ok").length;
+    if (foundCount) {
+      const bulkRows = results.reduce((sum, r) => sum + (r.pathway?.totals.detention_rows ?? 0), 0);
+      await recordLookup(env, bulkRows, foundCount);
+    }
     return html(
       bulkPage(
         manifestValue,

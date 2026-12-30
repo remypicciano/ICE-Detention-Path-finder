@@ -152,6 +152,8 @@ Update the URLs in `data-sources.json` if the publisher changes its links, then 
 | `POST /bulk` | Run batch, store results in R2 |
 | `GET /bulk/<token>/export.json` | Bulk JSON bundle |
 | `GET /bulk/<token>/export.txt` | Bulk text report |
+| `GET /about` | Public case study: problem, demo, proof, stack, data ethics |
+| `GET /api/stats` | Aggregate lookup/line counter (`stats.json` in R2) |
 | `GET /history` | Browser-local history view; "Past lookups" on staging |
 | `GET /help` | Usage and interpretation notes; "Help / About" on staging |
 | `GET /datasets` | Release list; runbook on staging |

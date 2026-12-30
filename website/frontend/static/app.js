@@ -50,6 +50,24 @@
     writeJSON(PEOPLE_KEY, people);
   }
 
+  // ---------------- proof-of-work counter (lines pulled across all lookups) ----------------
+  function renderCounter(stats) {
+    if (!stats) return;
+    const lines = Number(stats.lines || 0);
+    $$('[data-line-counter]').forEach((el) => {
+      const v = el.querySelector('.js-line-counter-value');
+      if (v) v.textContent = lines.toLocaleString();
+      el.hidden = false;
+    });
+  }
+  async function loadCounter() {
+    try {
+      const r = await fetch('/api/stats', { headers: { accept: 'application/json' }, credentials: 'same-origin' });
+      if (!r.ok) return;
+      renderCounter(await r.json());
+    } catch (_e) { /* counter is optional */ }
+  }
+
   // ---------------- helpers ----------------
   function formatWhen(v) { if (!v) return ''; const d = new Date(v); return isNaN(d.getTime()) ? v : d.toLocaleString(); }
   function setHidden(id, value) { const f = $(id); if (f) f.value = value; }
@@ -218,7 +236,7 @@
       const url = new URL(window.location.href); url.searchParams.set('q', entered); url.searchParams.set('release', release); window.history.replaceState(null, '', url);
       const tableLink = $('#table-link'); if (tableLink) { const tu = new URL('/table', window.location.origin); tu.searchParams.set('q', entered); tu.searchParams.set('release', release); if (overrideText !== '{}') tu.searchParams.set('overrides', overrideText); tableLink.href = `${tu.pathname}${tu.search}`; }
       // order: render simple, then sync watermark + edited, then save person
-      syncSimpleVersion(); syncWatermark(); syncEdited(); savePerson(payload, entered, release); renderPeople();
+      syncSimpleVersion(); syncWatermark(); syncEdited(); savePerson(payload, entered, release); renderPeople(); renderCounter(payload.stats);
       const t = $('#result-title'); if (t) t.textContent = entered || 'Pathway';
       const dlg = $('#result-dialog'); if (dlg && resultText.value && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
       if (resultText.value) void copyTimeline(true);
@@ -321,6 +339,7 @@
   }
 
   setupHistoryButton();
+  void loadCounter();
   setupMainPage();
   setupBulkPage();
   // history page

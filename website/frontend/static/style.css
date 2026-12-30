@@ -431,6 +431,13 @@ button:not(:disabled):hover, .secondary:hover, .person-child:hover, .nav-row:hov
 /* `#edited-summary` keep hidden */
 .edited-summary.visually-hidden { position:absolute; width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
 
+/* proof-of-work counter (top left) */
+.line-counter { position: fixed; top: 12px; left: 12px; z-index: 70; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.line-counter[hidden] { display: none; }
+.line-counter .js-line-counter-value { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.line-counter-inline { position: static; margin: 0 0 0 auto; align-self: center; }
+@media (max-width: 620px) { .line-counter { top: 8px; left: 8px; font-size: 11px; padding: 4px 8px; } }
+
 /* past searches */
 .history-button { display:block; margin: 10px auto 0; background:transparent; border:1px solid var(--rule-strong); border-radius: var(--radius); color: var(--muted); font-size:12.5px; padding:5px 12px; min-height:30px; cursor:pointer; transition: background .12s ease, color .12s ease; }
 .history-button:hover { background: var(--hover); color: var(--ink); }
