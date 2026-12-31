@@ -26,6 +26,7 @@ Arrest-location entry stays off the web form. Every other desktop behavior is pr
 | `offline/sources.py` | Fetches current Parquet files from `data-sources.json` |
 | `offline/datasets.py` | Release discovery, watermarks, demo, web field policy |
 | `offline/build_index.py` | Builds gzipped R2 shards and `manifest.json` |
+| `offline/build_tracker.py` | Aggregates facility-to-facility flows into `flows.json` |
 | `offline/upload_index.py` | Uploads a build to an R2 bucket |
 | `frontend/worker/index.ts` | Routes, form parsing, responses |
 | `frontend/worker/store.ts` | R2 reads, manifest cache, shard lookup |
@@ -157,6 +158,8 @@ Update the URLs in `data-sources.json` if the publisher changes its links, then 
 | `GET /history` | Browser-local history view; "Past lookups" on staging |
 | `GET /help` | Usage and interpretation notes; "Help / About" on staging |
 | `GET /datasets` | Release list; runbook on staging |
+| `GET /tracker` | Movement flow map: aggregated transfers between detention centers |
+| `GET /api/tracker` | Flow aggregation JSON (`flows.json` in R2) |
 | `GET /health` | `ok` |
 
 ## Cost and limits

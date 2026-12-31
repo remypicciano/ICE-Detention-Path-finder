@@ -16,6 +16,7 @@ import {
   lookupPage,
   makeHistoryEntry,
   tablePage,
+  trackerPage,
   type BulkResult,
   type IndexOptions,
   type Manifest,
@@ -231,7 +232,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const style = styleFor(url.searchParams.get("style"));
 
   if (path === "/health") return text("ok");
-  const ASSETS = ["/style.css", "/app.js", "/favicon.ico", "/ice-cube.png", "/facility-detail.json"];
+  const ASSETS = ["/style.css", "/app.js", "/tracker.js", "/us-states.json", "/favicon.ico", "/ice-cube.png", "/facility-detail.json"];
   if (request.method === "GET" && ASSETS.includes(path)) {
     return env.ASSETS.fetch(request);
   }
@@ -361,6 +362,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
     );
   }
 
+  if (request.method === "GET" && path === "/tracker") return html(trackerPage(manifestValue, style, single));
+  if (request.method === "GET" && path === "/api/tracker") {
+    const flows = await readObject<unknown>(env, "flows.json");
+    if (!flows) {
+      return json({ error: "The flow map has not been built for this release yet." }, 404);
+    }
+    return json(flows);
+  }
   if (request.method === "GET" && path === "/history") return html(historyPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/about") return html(aboutPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/explain") {

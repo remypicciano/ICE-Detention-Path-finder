@@ -42,7 +42,7 @@ from ice_detention_pathway import (
     pair_arrests_with_stays,
     pathway_to_dict,
 )
-from website.offline import datasets, sources
+from website.offline import build_tracker, datasets, sources
 
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "website" / ".build" / "r2"
 BATCH = 20_000
@@ -377,6 +377,14 @@ def main() -> None:
         print(f"Building {release['key']} from {release['arrests'].parent}", flush=True)
         info.append(build_release(release, args.out, args.limit))
     build_demo(args.out)
+    print(f"Building tracker flows for {releases[0]['key']}", flush=True)
+    tracker = build_tracker.build_flows(releases[0], args.out, limit=args.limit)
+    totals = tracker["totals"]
+    print(
+        f"  tracker: {totals['people']:,} people, {totals['moves']:,} moves, "
+        f"{totals['facilities']:,} facilities",
+        flush=True,
+    )
     manifest = {
         "schema_version": 1,
         "built_at": built_at,
