@@ -231,7 +231,7 @@ export function layout(
   <main class="main" id="main">
 ${content}
   </main>
-  <footer class="app-footer"><p>Independent tool. Recorded history, not confirmed outcomes. Verify consequential claims against primary records. <span class="watermark">${escapeHtml(watermarkFirst)}</span></p><p class="footer-links"><a href="/about">About this project</a> · <a href="/help">Help</a> · <a href="/datasets">Datasets</a> · <a href="/bulk">Bulk search</a></p></footer>
+  <footer class="app-footer"><p>Independent tool. Recorded history, not confirmed outcomes. Verify consequential claims against primary records. <span class="watermark">${escapeHtml(watermarkFirst)}</span></p><p class="footer-links"><a href="/about">About this project</a> · <a href="/help">Help</a> · <a href="/datasets">Datasets</a> · <a href="/bulk">Bulk search</a> · <a href="/tracker">Movement map</a></p></footer>
 </body>
 </html>`;
 }
@@ -934,6 +934,45 @@ ${notice}
   </form>
 </section>`;
   return layout("Datasets", content, manifest, null, false, style, staging);
+}
+
+export function trackerPage(manifest: Manifest, style: Style = "record", staging = false): string {
+  const watermark = manifest.releases[0]?.watermark ?? "";
+  const content = `<section class="panel tracker-panel">
+  <div class="panel-head tracker-head">
+    <div class="panel-title">
+      <h1>Movement flows between detention centers.</h1>
+      <p class="tagline">Tracker</p>
+      <p class="lede">Recorded transfers aggregated across this release. Thickness, brightness, and current speed grow with the number of moves. A move is two consecutive stints inside one stay; separate stays are never joined, so a release gap never becomes a flow. <a href="/">Look up one person</a>.</p>
+    </div>
+    <div class="tracker-stats" id="tracker-stats" aria-live="polite"></div>
+  </div>
+  <div class="tracker-body">
+    <figure class="tracker-map-wrap">
+      <canvas id="tracker-canvas" aria-label="Map of aggregated detention center transfer flows in the lower 48 states"></canvas>
+      <div class="tracker-tooltip" id="tracker-tooltip" hidden></div>
+      <p class="tracker-empty" id="tracker-empty" hidden></p>
+    </figure>
+    <aside class="tracker-side">
+      <div class="tracker-controls">
+        <label for="tracker-top">Routes shown <output id="tracker-top-value">220</output></label>
+        <input id="tracker-top" type="range" min="40" max="500" step="20" value="220">
+        <button type="button" id="tracker-pause" class="secondary">Pause flow</button>
+        <button type="button" id="tracker-clear" class="secondary" hidden>Show all routes</button>
+      </div>
+      <ul class="tracker-legend">
+        <li><span class="legend-dot" aria-hidden="true"></span>Center sized by people recorded there</li>
+        <li><span class="legend-arc" aria-hidden="true"></span>Thicker, faster current = more recorded moves</li>
+        <li>Click a center to show only its routes</li>
+      </ul>
+      <h2 class="tracker-side-title">Busiest routes</h2>
+      <ol class="tracker-routes" id="tracker-routes"></ol>
+      <p class="hint tracker-note" id="tracker-note">Loading the flow map…</p>
+    </aside>
+  </div>
+</section>
+<script src="/tracker.js" defer></script>`;
+  return layout("Movement map", content, manifest, null, false, style, staging);
 }
 
 export function makeHistoryEntry(doc: PathwayDoc, label: string | null = null): Result["historyEntry"] {
