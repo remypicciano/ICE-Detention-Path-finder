@@ -9,7 +9,7 @@ import {
   type Overrides,
   type PathwayDoc,
 } from "./format";
-import { makeHistoryEntry, type Manifest, type Result } from "./pages";
+import { makeHistoryEntry, type Manifest, type Result } from "./types";
 
 export interface Env {
   DATA: R2Bucket;

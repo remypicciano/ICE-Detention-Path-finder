@@ -1,69 +1,56 @@
 ---
 name: Bronx — ICE Detention Pathway
-description: Simple dark mode + sidebar. Persistent left sidebar (nav + per-person list); one search; result popup with simple detention path + full detailed output; table + datasets tables; modern bubbly. Every rendered pathway byte-identical.
+description: Print-edition journal style. Newsprint ground, ink-on-paper serif type, centered masthead, hairline rules, one editorial red. One shared shell for every route; full path byte-identical.
 colors:
-  ground: "#14161a"
-  panel: "#1a1d22"
-  ink: "#dbe3e4"
-  muted: "#9aa3ad"
-  faint: "#7a8588"
-  rule: "#262a31"
-  rule-strong: "#333c3f"
-  hover: "rgba(255, 255, 255, 0.06)"
-  selected: "rgba(255, 255, 255, 0.10)"
-  accent: "#d96a5a"
-  accent-strong: "#b23a22"
-  accent-ink: "#ffffff"
-  danger: "#d96a5a"
-  danger-wash: "rgba(217, 106, 90, 0.12)"
-  scrim: "rgba(0, 0, 0, 0.55)"
-  selection: "rgba(123, 231, 239, 0.22)"
+  paper: "#f7f3ea"
+  panel: "#fcfaf5"
+  map: "#ece6d9"
+  ink: "#171512"
+  muted: "#57524a"
+  faint: "#6e685e"
+  rule: "#d8d0c0"
+  rule-strong: "#171512"
+  accent: "#8d2b22"
+  accent-strong: "#7a2017"
+  accent-ink: "#fffaf0"
+  danger: "#8d2b22"
+  selection: "rgba(141, 43, 34, 0.16)"
 typography:
-  sans: "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+  serif: "Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', Times, serif"
+  sans: "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
   mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
-spacing: { scale: [4,8,12,16,24,32,48], measure: 72ch }
-radii: { control: 3px, block: 4px, panel: 8px }
-motion: "150ms ease; state feedback only; respect prefers-reduced-motion"
+spacing: { scale: [4,8,12,16,24,32,48], measure: 68ch }
+radii: { control: 2px, block: 2px, panel: 2px }
+motion: "140ms ease; state feedback only; map current animates unless reduced motion"
 ---
 
-# Design system — Bronx simple dark mode
-
-Simplified per user. Product truth unchanged (PRODUCT.md); previous visual worlds (production workbench, staging film, Notion shell) replaced.
+# Design system — Bronx print edition
 
 ## Thesis
 
-**One centered search bar; result in a popup.** Dark. `#0b0e10` ground, `#111619` panel, `#dbe3e4` ink, `#98a4a7` muted, `#2a3235` rules, `#7be7ef` accent. No sidebar, no topbar nav on home, no cards-as-scaffold, no gradients/glass, no emoji, no decorative motion. Table view preserved. Main functionality: search + popup output (+ table + simple version).
+**The site reads like a serious newspaper data desk.** Newsprint paper (`#f7f3ea`), dark ink (`#171512`), serif headlines and reading text, sans-serif labels and controls, monospace identifiers, hairline rules, and one deep editorial red (`#8d2b22`). No cards-as-scaffold, no gradients, no glass, no emoji, no rounded bubbles, no decorative motion.
 
 ## Structure
 
-- **Home**: single `.lookup-form` `.intake`, centered (`720px`); identifier + Search; hint; no result block. `#identifier`, `name=identifier`, `name=release` hidden, `name=overrides`, `name=view=search`. In-place `POST /api/lookup` when JS; `POST /search` no-JS fallback.
-- **Popup** `<dialog id="result-dialog">`: `showModal()`, Esc/close button, focus-trapped. Contains:
-  - **Full path with all details** `#full-pathway`: `<textarea id="result-text">`, byte-identical `formatPathway()`, editable, mono, `white-space:pre`, not rewrapped. Copy + source-only Export read it.
-  - **then Simple detention path** `#simple-version`: `<ol id="simple-version-list">`; numbered; **detention center name only**; recorded order; no `:CODE`, no other fields. currently-there (no book-out) red `#ff6b6b`. Clickable → `#center-panel` detail from `/facility-detail.json`.
-- Actions in popup head: Copy, Manual entries…, Export JSON…, Check for Updates…, Close. **Manual `<dialog>`, `#center-panel`.**
-- **Table view** preserved (`tablePage`): stay-block, hairline tables, `UNKNOWN`, `[MANUAL_EDIT original=…]`, `FOCUS`, arrests-without-stay, `#result-text`. "Table look excellent."
-- **Simple version preserved** as above. 
-- Terminology: **detention center** (not "data center"). No "data centers" wording.
-- Other routes (Table/Bulk/Past lookups/Datasets/Help/demo) same dark shell; rendered text byte-identical. 
+The frontend is a Vite + React + Tailwind CSS v4 app in `website/frontend/ui`, using shadcn components (Radix primitives, local source in `src/components/ui`). The Worker serves the built shell and JSON APIs. The newspaper tokens and component classes live in `src/index.css`; `src/lib/format.ts` is the unchanged byte-identical port.
+
+- **Masthead** on every page (`Shell.tsx`): top line with "Independent public-records desk" and the date; centered serif nameplate "Bronx" with tagline; small-caps section nav (Look up a record, Why this exists, Movement map, Datasets, Help, About) between rules.
+- **Home / lookup** (`HomePage.tsx`): front-page kicker, serif headline "Find one recorded custody path.", italic deck, then the centered search form with release select. Calls `/api/lookup` and opens the result dialog.
+- **Explain** (`/explain`): front-page hero, mission column grid, a newspaper-style sample clipping, "by the numbers" list, built-with line, and the lookup form.
+- **Result dialog** (Radix Dialog via shadcn): Esc/close button, focus-trapped. Contains:
+  - **Full detention pathway**: textarea, byte-identical `formatPathway()`, editable, mono, `white-space:pre`, not rewrapped. Copy + source-only Export read it.
+  - **then Simple detention path**: numbered list; **detention center name only**; recorded order; no `:CODE`, no other fields. currently-there (no book-out) red. Clickable → center detail dialog from `/facility-detail.json`.
+  - Actions in the dialog head: Copy, Manual entries…, Export JSON…, Check for Updates…, Close. Demo path disables Manual entries and Export JSON. **Manual entries dialog** covers the nine web-editable fields for All stays and each stay.
+- **Table view** (`TablePage.tsx`): headline + lede, hairline financial-style tables, `UNKNOWN`, `[MANUAL_EDIT original=…]`, `FOCUS`, arrests-without-stay.
+- **Movement map** (`/tracker`, `TrackerPage.tsx`): print-style lower-48 Albers map on paper tone, drawn on canvas. Dark ink centers and deep-red currents; thickness, darkness, and speed grow with recorded moves. Click a center to filter, pause control, busiest-routes list, hover details, reduced-motion support; paints one static frame before animation starts.
+- Other routes (Bulk/Past lookups/Datasets/Help/About/demo) use the same masthead shell; rendered text byte-identical.
+- **Colophon footer**: double rule, independent-tool disclaimer, watermark, section links.
+- **Live counter**: fixed small paper tally at bottom left; inline copy in the result dialog.
 
 ## Contrast / a11y
 
-body+placeholder ≥4.5:1; `:focus-visible` 2px `--accent`; keyboard order=visual; ≥24px targets; `aria-labelledby`, `aria-current`, `role=status`, `role=alert`, native `<dialog>`; no color-only; reduced-motion. `format.ts` never edited.
-
-## Quality-of-life features implemented
-
-- **Sidebar** (reduce crowding): persistent dark left sidebar; nav; **People** per-person entries + nested sections; collapsible <900px with toggle + scrim; `Esc`.
-- **Per-person saved locally** (feature 3): `bronx.persons.v1` per person, nested `sections` (full + simple); shown in sidebar + Past lookups; reopen.
-- **Copy full path always** + `aria-live`; **Copy simple** (7: names-only numbered); **Copy shareable link** (8 `?q&release`); `navigator.clipboard` + `execCommand` fallback. No auto-copy race.
-- **View toggle** (14): Full ↔ Simple ↔ Table, same result, no re-cache. `#table-link` table view kept.
-- **Watermark + edited summary** (17): `#watermark`, `#edited-summary` (`edited-manual=…` or source), `#release` switcher. 
-- **Past searches** (single `#history-button` → `#history-dialog`): past unique ids (`bronx.history.v1`, local); click reopens exact view as if searched + auto-copy full; also `/history`.
-- **Offline-safe cached reopen** (23): persistent `bronx.lookup-cache.v1`; `?q=` restores from cache; no re-cache.
-- **Table view kept** + **datasets table** (`/table`, `/datasets`): Release/Watermark/Keys/Shards; `UNKNOWN`, `[MANUAL_EDIT original=…]`, `FOCUS`, arrests-without-stay.
-- **Restrained dark slate + single vermilion accent**; no bubbly/no decorative motion; 120ms state feedback; `prefers-reduced-motion`. Accent only for primary action/current/state. 
-
-Terminology: **detention center** (not "data center").
+Body and placeholder text ≥4.5:1 on paper; `:focus-visible` 2px `--accent`; keyboard order equals visual order; ≥24px targets; `aria-labelledby`, `aria-current`, `role=status`, `role=alert`, native `<dialog>`; no color-only signals; reduced-motion respected. `format.ts` never edited.
 
 ## Required behaviors kept
 
-byte-identical `formatPathway`; watermark; `edited-manual=…`; `[MANUAL_EDIT original=…]`; `[STAY n of total]`; `UNKNOWN`, `NO ARREST…`, `NO DETENTION…`, `CURRENTLY HELD`, `DISCREPANCY`, `SEPARATE STAY`; `UNKNOWN - CURRENTLY HELD (?)`; manual nine fields + All stays + per-stay; no `location`/`landmark` edit; `/api/lookup`; release; session cache; copy; export-json source-only; update check; demo `UFAKE-0001`; bulk 200 + temp R2; browser history `bronx.history.v1`; table + focus; `/health`; assets `/style.css /app.js /favicon.ico /ice-cube.png /facility-detail.json`.
+byte-identical `formatPathway`; watermark; `edited-manual=…`; `[MANUAL_EDIT original=…]`; `[STAY n of total]`; `UNKNOWN`, `NO ARREST…`, `NO DETENTION…`, `CURRENTLY HELD`, `DISCREPANCY`, `SEPARATE STAY`; `UNKNOWN - CURRENTLY HELD (?)`; manual nine fields + All stays + per-stay; no `location`/`landmark` edit; `/api/lookup`; release; lookup cache `bronx.lookup-cache.v1`; saved people `bronx.persons.v1`; copy; export-json source-only; update check; demo `UFAKE-0001`; bulk 200 + temp R2; browser history `bronx.history.v1`; table + focus; `/health`; SPA assets under `/assets/*` plus reference `/us-states.json /favicon.ico /ice-cube.png /facility-detail.json`; `/tracker`; `/api/tracker`; `/api/manifest`; `/api/bulk`; `/api/update-check`.
