@@ -1,27 +1,9 @@
 /// <reference types="@cloudflare/workers-types" />
 
-// Request routing, form parsing, and response building. Data access lives in
-// store.ts; HTML lives in pages.ts.
+// Request routing and JSON responses. Data access lives in store.ts; the
+// interface is a Vite + React + shadcn single-page app served from /assets.
 
 import { facilityPath, parseOverrides } from "./format";
-import {
-  aboutPage,
-  bulkPage,
-  explainPage,
-  datasetOpsPage,
-  datasetsPage,
-  helpPage,
-  historyPage,
-  indexPage,
-  lookupPage,
-  makeHistoryEntry,
-  tablePage,
-  trackerPage,
-  type BulkResult,
-  type IndexOptions,
-  type Manifest,
-  type Result,
-} from "./pages";
 import {
   clean,
   lookup,
@@ -35,19 +17,36 @@ import {
   withoutRenderFields,
   type Env,
   type IndexedDoc,
-  type Stats,
 } from "./store";
+import {
+  makeHistoryEntry,
+  type BulkResult,
+  type Manifest,
+  type Result,
+} from "./types";
 
 const MAX_BULK = 200;
 const REPO = "remypicciano/ICE-Detention-Path-finder";
 const hits = new Map<string, number[]>();
 
-function html(body: string, status = 200): Response {
-  return new Response(body, {
-    status,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-  });
-}
+const PAGE_ROUTES = new Set([
+  "/",
+  "/explain",
+  "/tracker",
+  "/table",
+  "/demo",
+  "/about",
+  "/help",
+  "/datasets",
+  "/bulk",
+  "/history",
+]);
+const STATIC_ASSETS = new Set([
+  "/favicon.ico",
+  "/ice-cube.png",
+  "/facility-detail.json",
+  "/us-states.json",
+]);
 
 function text(value: string, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(value, {
@@ -100,8 +99,33 @@ async function demoResult(env: Env): Promise<Result | null> {
   };
 }
 
-function isStaging(url: URL): boolean {
-  return url.hostname === "bronx-staging.remypicciano.me" || url.hostname.startsWith("bronx-staging.");
+// The rendered text is kept separate from the structured doc. Send the doc
+// with its render-only helper fields for the table view, but drop `_text`.
+function publicDoc(doc: IndexedDoc | Result["doc"]): unknown {
+  const { _text: _ignored, ...rest } = doc as IndexedDoc;
+  return rest;
+}
+
+function payloadFor(
+  result: Result,
+  releaseKey: string,
+  identifier: string,
+  stats: Awaited<ReturnType<typeof readStats>>,
+): Record<string, unknown> {
+  return {
+    ok: true,
+    identifier,
+    release: releaseKey,
+    text: result.text,
+    status: result.status,
+    stays: result.doc.totals.stays,
+    rows: result.doc.totals.detention_rows,
+    overrides: result.overrides,
+    historyEntry: result.historyEntry,
+    facilities: facilityPath(result.doc),
+    doc: publicDoc(result.doc),
+    stats,
+  };
 }
 
 function parseIdentifiers(raw: string): { identifier: string; label: string | null }[] {
@@ -197,45 +221,31 @@ async function updateMessage(current: string): Promise<string> {
   }
 }
 
-type LookupOutcome =
-  | { ok: true; result: Result; releaseKey: string; identifier: string; stats: Stats }
-  | { ok: false; error: string; status: number };
-
-async function lookupFromForm(
-  request: Request,
-  env: Env,
-  manifestValue: Manifest,
-  form: FormData,
-  count = true,
-): Promise<LookupOutcome> {
-  if (!rateLimit(request, "search", 60)) {
-    return { ok: false, error: "Too many requests. Please wait a moment.", status: 429 };
-  }
-  const identifier = clean(form.get("identifier"));
-  const releaseKey = clean(form.get("release")) || manifestValue.default_release;
-  const overrides = parseOverrides(String(form.get("overrides") || "{}"));
-  const found = await lookup(env, releaseKey, identifier, overrides, newShardCache());
-  if ("error" in found) return { ok: false, error: found.error, status: 200 };
-  const result = resultFor(found.doc, overrides, releaseWatermark(manifestValue, releaseKey));
-  const stats = count
-    ? await recordLookup(env, found.doc.totals.detention_rows)
-    : await readStats(env);
-  return { ok: true, result, releaseKey, identifier, stats };
-}
-
 async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
-  const single = isStaging(url);
-  // One committed direction per environment; legacy style links are inert.
-  const styleFor = (_value: unknown) => (single ? ("film" as const) : ("record" as const));
-  const style = styleFor(url.searchParams.get("style"));
 
   if (path === "/health") return text("ok");
-  const ASSETS = ["/style.css", "/app.js", "/tracker.js", "/us-states.json", "/favicon.ico", "/ice-cube.png", "/facility-detail.json"];
-  if (request.method === "GET" && ASSETS.includes(path)) {
+
+  // Vite build output plus static reference files.
+  if (
+    request.method === "GET" &&
+    (path.startsWith("/assets/") || STATIC_ASSETS.has(path))
+  ) {
     return env.ASSETS.fetch(request);
   }
+
+  const spaResponse = (): Promise<Response> | Response => {
+    if (path === "/guided" || path === "/workbench") return redirect("/");
+    if (path === "/dataset") return redirect("/datasets");
+    if (request.method === "GET" && PAGE_ROUTES.has(path)) {
+      return env.ASSETS.fetch(new Request(new URL("/index.html", request.url).toString(), {
+        method: "GET",
+        headers: request.headers,
+      }));
+    }
+    return text("Not found", 404);
+  };
 
   let manifestValue: Manifest;
   try {
@@ -244,125 +254,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return text((error as Error).message, 503);
   }
 
-  const defaultResult = (): Pick<IndexOptions, "result" | "status" | "updateMessage"> => ({
-    result: null,
-    status: manifestValue.releases.length
-      ? "Paste an identifier and select Search."
-      : "No datasets yet — the index must be uploaded to R2.",
-    updateMessage: null,
-  });
-  const renderIndex = (options: IndexOptions): string =>
-    single ? lookupPage(options) : indexPage(options);
-  const renderForView = (options: IndexOptions, view: string): string =>
-    single && view === "table" ? tablePage(options) : renderIndex(options);
-
-  if (request.method === "GET" && path === "/") {
-    const defaults = defaultResult();
-    const preset = url.searchParams.get("q") || "";
-    return html(
-      renderIndex({
-        manifest: manifestValue,
-        ...defaults,
-        status: single && !preset ? "" : defaults.status,
-        error: null,
-        enteredIdentifier: preset,
-        enteredRelease: url.searchParams.get("release") || manifestValue.default_release,
-        style,
-        revealed: !single || Boolean(preset),
-      }),
-    );
+  if (request.method === "GET" && path === "/api/manifest") {
+    return json(manifestValue);
   }
 
-  if (request.method === "GET" && path === "/table") {
-    const query = url.searchParams.get("q") || "";
-    const releaseKey = url.searchParams.get("release") || manifestValue.default_release;
-    if (!query) {
-      return html(
-        tablePage({
-          manifest: manifestValue,
-          ...defaultResult(),
-          error: null,
-          enteredIdentifier: "",
-          enteredRelease: releaseKey,
-          style,
-        }),
-      );
-    }
-    if (isDemoIdentifier(query)) {
-      const demo = await demoResult(env);
-      if (!demo) return text("Demo data is not installed.", 404);
-      return html(
-        tablePage({
-          manifest: manifestValue,
-          result: demo,
-          status: demo.status,
-          error: null,
-          updateMessage: null,
-          enteredIdentifier: "",
-          enteredRelease: releaseKey,
-          style,
-        }),
-      );
-    }
-    const form = new FormData();
-    form.set("identifier", query);
-    form.set("release", releaseKey);
-    form.set("overrides", url.searchParams.get("overrides") || "{}");
-    const outcome = await lookupFromForm(request, env, manifestValue, form);
-    if (!outcome.ok) {
-      return html(
-        tablePage({
-          manifest: manifestValue,
-          result: null,
-          status: "Search failed.",
-          error: outcome.error,
-          updateMessage: null,
-          enteredIdentifier: query,
-          enteredRelease: releaseKey,
-          style,
-        }),
-        outcome.status,
-      );
-    }
-    return html(
-      tablePage({
-        manifest: manifestValue,
-        result: outcome.result,
-        status: outcome.result.status,
-        error: null,
-        updateMessage: null,
-        enteredIdentifier: outcome.identifier,
-        enteredRelease: outcome.releaseKey,
-        style,
-      }),
-    );
+  if (request.method === "GET" && path === "/api/stats") {
+    return json(await readStats(env));
   }
 
-  if (request.method === "GET" && single && (path === "/guided" || path === "/workbench")) {
-    return redirect("/");
-  }
-  if (request.method === "GET" && single && path === "/dataset") {
-    return redirect("/datasets");
-  }
-
-  if (request.method === "GET" && path === "/demo") {
-    const result = await demoResult(env);
-    if (!result) return text("Demo data is not installed.", 404);
-    return html(
-      renderIndex({
-        manifest: manifestValue,
-        result,
-        status: "",
-        error: null,
-        updateMessage: null,
-        enteredIdentifier: "",
-        enteredRelease: manifestValue.default_release,
-        style,
-      }),
-    );
-  }
-
-  if (request.method === "GET" && path === "/tracker") return html(trackerPage(manifestValue, style, single));
   if (request.method === "GET" && path === "/api/tracker") {
     const flows = await readObject<unknown>(env, "flows.json");
     if (!flows) {
@@ -370,28 +269,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
     return json(flows);
   }
-  if (request.method === "GET" && path === "/history") return html(historyPage(manifestValue, style, single));
-  if (request.method === "GET" && path === "/about") return html(aboutPage(manifestValue, style, single));
-  if (request.method === "GET" && path === "/explain") {
-    return html(explainPage(manifestValue, style, single, manifestValue.default_release));
-  }
-  if (request.method === "GET" && path === "/help") return html(helpPage(manifestValue, style, single));
-  if (request.method === "GET" && path === "/datasets") {
-    return html(
-      single
-        ? datasetOpsPage(manifestValue, null, style, single)
-        : datasetsPage(manifestValue, style),
-    );
-  }
-  if (request.method === "GET" && path === "/bulk") {
-    return html(bulkPage(manifestValue, null, null, null, null, style, single));
-  }
-
-  if (request.method === "GET" && path === "/api/stats") {
-    return json(await readStats(env));
-  }
 
   if (request.method === "POST" && path === "/api/lookup") {
+    if (!rateLimit(request, "search", 60)) {
+      return json({ error: "Too many requests. Please wait a moment." }, 429);
+    }
     let form: FormData;
     if ((request.headers.get("content-type") || "").includes("application/json")) {
       const data = (await request.json()) as Record<string, unknown>;
@@ -400,156 +282,50 @@ async function handle(request: Request, env: Env): Promise<Response> {
       form.set("release", String(data.release ?? ""));
       form.set(
         "overrides",
-        typeof data.overrides === "string"
-          ? data.overrides
-          : JSON.stringify(data.overrides ?? {}),
+        typeof data.overrides === "string" ? data.overrides : JSON.stringify(data.overrides ?? {}),
       );
     } else {
       form = await request.formData();
     }
-    const entered = String(form.get("identifier") ?? "").trim();
+    const entered = clean(form.get("identifier"));
+    const releaseKey = clean(form.get("release")) || manifestValue.default_release;
+    const overrides = parseOverrides(String(form.get("overrides") || "{}"));
+
     if (isDemoIdentifier(entered)) {
       const demo = await demoResult(env);
       if (!demo) return json({ error: "Demo data is not installed." }, 404);
-      return json({
-        ok: true,
-        identifier: demo.doc.identifier,
-        release: manifestValue.default_release,
-        text: demo.text,
-        status: demo.status,
-        stays: demo.doc.totals.stays,
-        rows: demo.doc.totals.detention_rows,
-        overrides: {},
-        historyEntry: demo.historyEntry,
-        facilities: facilityPath(demo.doc),
-        stats: await readStats(env),
-      });
+      return json(payloadFor(demo, manifestValue.default_release, demo.doc.identifier, await readStats(env)));
     }
-    const outcome = await lookupFromForm(request, env, manifestValue, form);
-    if (!outcome.ok) return json({ error: outcome.error }, outcome.status);
-    const { result, releaseKey, identifier } = outcome;
-    return json({
-      ok: true,
-      identifier,
-      release: releaseKey,
-      text: result.text,
-      status: result.status,
-      stays: result.doc.totals.stays,
-      rows: result.doc.totals.detention_rows,
-      overrides: result.overrides,
-      historyEntry: result.historyEntry,
-      facilities: facilityPath(result.doc),
-      stats: outcome.stats,
-    });
+
+    const found = await lookup(env, releaseKey, entered, overrides, newShardCache());
+    if ("error" in found) return json({ error: found.error });
+    const result = resultFor(found.doc, overrides, releaseWatermark(manifestValue, releaseKey));
+    const stats = await recordLookup(env, found.doc.totals.detention_rows);
+    return json(payloadFor(result, releaseKey, entered, stats));
   }
 
-  if (request.method === "POST" && (path === "/search" || path === "/manual")) {
-    const form = await request.formData();
-    const formStyle = styleFor(form.get("style"));
-    const view = clean(form.get("view"));
-    const outcome = await lookupFromForm(request, env, manifestValue, form, path === "/search");
-    if (!outcome.ok) {
-      return html(
-        renderForView(
-          {
-            manifest: manifestValue,
-            result: null,
-            status: "Search failed.",
-            error: outcome.error,
-            updateMessage: null,
-            enteredIdentifier: clean(form.get("identifier")),
-            enteredRelease: clean(form.get("release")) || manifestValue.default_release,
-            style: formStyle,
-          },
-          view,
-        ),
-        outcome.status,
-      );
-    }
-    return html(
-      renderForView(
-        {
-          manifest: manifestValue,
-          result: outcome.result,
-          status: outcome.result.status,
-          error: null,
-          updateMessage: null,
-          enteredIdentifier: outcome.identifier,
-          enteredRelease: outcome.releaseKey,
-          style: formStyle,
-        },
-        view,
-      ),
-    );
+  if (request.method === "POST" && path === "/api/update-check") {
+    return json({ message: await updateMessage(manifestValue.app_version) });
   }
 
-  if (request.method === "POST" && path === "/export-json") {
-    const form = await request.formData();
-    const identifier = clean(form.get("identifier"));
-    const releaseKey = clean(form.get("release")) || manifestValue.default_release;
-    const found = await lookup(env, releaseKey, identifier, {}, newShardCache());
-    if ("error" in found) return text(found.error, 400);
-    const copy = withoutRenderFields(found.doc);
-    const filename = identifier.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "pathway";
-    return new Response(JSON.stringify(copy, null, 2) + "\n", {
-      headers: {
-        "content-type": "application/json",
-        "content-disposition": `attachment; filename="${filename}.json"`,
-      },
-    });
-  }
-
-  if (request.method === "POST" && path === "/update-check") {
-    const form = await request.formData();
-    const view = clean(form.get("view"));
-    const formStyle = styleFor(form.get("style"));
-    const message = await updateMessage(manifestValue.app_version);
-    if (single && view === "dataset") {
-      return html(datasetOpsPage(manifestValue, message, formStyle, single));
+  if (request.method === "POST" && path === "/api/bulk") {
+    if (!rateLimit(request, "bulk", 8)) {
+      return json({ error: "Too many requests. Please wait a moment." }, 429);
     }
-    if (single && view === "table") {
-      return html(
-        tablePage({
-          manifest: manifestValue,
-          result: null,
-          status: "Update check complete.",
-          error: null,
-          updateMessage: message,
-          enteredIdentifier: clean(form.get("identifier")),
-          enteredRelease: clean(form.get("release")) || manifestValue.default_release,
-          style: formStyle,
-        }),
-      );
+    let body: { payload?: unknown; release?: unknown };
+    try {
+      body = (await request.json()) as { payload?: unknown; release?: unknown };
+    } catch {
+      return json({ error: "Expected a JSON request body." }, 400);
     }
-    return html(
-      renderIndex({
-        manifest: manifestValue,
-        ...defaultResult(),
-        status: "Update check complete.",
-        error: null,
-        updateMessage: message,
-        enteredIdentifier: clean(form.get("identifier")),
-        enteredRelease: clean(form.get("release")) || manifestValue.default_release,
-        style: formStyle,
-      }),
-    );
-  }
-
-  if (request.method === "POST" && path === "/bulk") {
-    if (!rateLimit(request, "bulk", 8)) return text("Too many requests. Please wait a moment.", 429);
-    const form = await request.formData();
-    const formStyle = styleFor(form.get("style"));
-    const file = form.get("file");
-    let raw = "";
-    if (file && typeof file !== "string" && file.size > 0) raw = await file.text();
-    if (!raw.trim()) raw = String(form.get("payload") || "");
-    const releaseKey = clean(form.get("release")) || manifestValue.default_release;
+    const raw = String(body.payload ?? "");
+    const releaseKey = clean(body.release) || manifestValue.default_release;
     let items: { identifier: string; label: string | null }[];
     try {
       if (!raw.trim()) throw new Error("Upload a JSON file or paste the identifier list first.");
       items = parseIdentifiers(raw);
     } catch (error) {
-      return html(bulkPage(manifestValue, null, null, (error as Error).message, null, formStyle, single));
+      return json({ error: (error as Error).message }, 400);
     }
 
     const cache = newShardCache();
@@ -590,17 +366,28 @@ async function handle(request: Request, env: Env): Promise<Response> {
       const bulkRows = results.reduce((sum, r) => sum + (r.pathway?.totals.detention_rows ?? 0), 0);
       await recordLookup(env, bulkRows, foundCount);
     }
-    return html(
-      bulkPage(
-        manifestValue,
-        results,
-        { found: foundCount, failed: results.length - foundCount, total: results.length },
-        null,
-        token,
-        formStyle,
-        single,
-      ),
-    );
+    return json({
+      results,
+      summary: { found: foundCount, failed: results.length - foundCount, total: results.length },
+      token,
+    });
+  }
+
+  if (request.method === "POST" && path === "/export-json") {
+    const form = await request.formData();
+    const identifier = clean(form.get("identifier"));
+    const releaseKey = clean(form.get("release")) || manifestValue.default_release;
+    const found = await lookup(env, releaseKey, identifier, {}, newShardCache());
+    if ("error" in found) return text(found.error, 400);
+    const copy = withoutRenderFields(found.doc);
+    const filename =
+      identifier.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "pathway";
+    return new Response(JSON.stringify(copy, null, 2) + "\n", {
+      headers: {
+        "content-type": "application/json",
+        "content-disposition": `attachment; filename="${filename}.json"`,
+      },
+    });
   }
 
   if (request.method === "GET" && /^\/bulk\/[a-f0-9]+\/export\.(json|txt)$/.test(path)) {
@@ -621,7 +408,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     });
   }
 
-  return text("Not found", 404);
+  const response = spaResponse();
+  return response instanceof Promise ? await response : response;
 }
 
 export default {
